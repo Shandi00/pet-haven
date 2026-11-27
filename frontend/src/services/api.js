@@ -143,8 +143,13 @@ export const authAPI = {
   // Google OAuth 登入 (One Tap)
   googleLogin: (token) => api.post('/auth/google/verify', { token }),
   
-  // 登出
-  logout: () => api.post('/auth/logout'),
+  // 登出：通知後端讓這個 token 失效。直接用 axios、不經過上面的攔截器，
+  // token 已過期或後端沒開時不跳錯誤提示也不轉址，前端照樣清掉登入狀態
+  logout: (token) =>
+    axios.post(`${api.defaults.baseURL}/auth/logout`, null, {
+      headers: { Authorization: `Bearer ${token}` },
+      timeout: 5000,
+    }),
   
   // 忘記密碼
   forgotPassword: (email) => api.post('/auth/forgot-password', { email }),

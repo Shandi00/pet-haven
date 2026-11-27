@@ -9,8 +9,8 @@
 | NODE_ENV、PORT | 執行模式與後端埠號 |
 | MONGODB_URI | MongoDB 連線字串 |
 | JWT_SECRET、SESSION_SECRET | JWT 與 Session 密鑰 |
-| FRONTEND_URL、CORS_ORIGINS | 前端網址與允許的來源；多來源以逗號分隔 |
-| GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET、GOOGLE_CALLBACK_URL | Google OAuth；未使用時留空 |
+| CORS_ORIGINS | 允許的前端來源；多來源以逗號分隔 |
+| GOOGLE_CLIENT_ID | Google 登入的用戶端 ID，前端 `REACT_APP_GOOGLE_CLIENT_ID` 要設定同一個值；未使用時留空（見 [Google 登入](../auth/GOOGLE_LOGIN.md)） |
 | UPLOAD_PATH、MAX_FILE_SIZE | 上傳位置與檔案大小設定 |
 | DB_CONNECT_MAX_RETRIES、DB_CONNECT_DELAY_MS | 資料庫重試設定 |
 | READINESS_RETRIES、READINESS_DELAY_MS | 整合測試就緒等待設定 |

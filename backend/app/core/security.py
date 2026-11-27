@@ -1,3 +1,4 @@
+import secrets
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
@@ -35,6 +36,8 @@ def create_token(user_id, role: str) -> str:
         "role": role,
         "exp": datetime.now(timezone.utc) + timedelta(days=TOKEN_DAYS),
         "iat": datetime.now(timezone.utc),
+        # 每個 token 的編號：登出時記到 revoked_tokens，只讓這一次登入失效（app/models/revoked_token.py）
+        "jti": secrets.token_hex(16),
     }
     return jwt.encode(payload, get_settings().jwt_secret, algorithm="HS256")
 

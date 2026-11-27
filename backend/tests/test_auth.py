@@ -4,7 +4,7 @@ import httpx
 import jwt
 
 from app.config import get_settings
-from app.core.security import token_revoked
+from app.core.security import create_token, token_revoked
 from app.routers import auth as auth_router
 from tests.conftest import TEST_PASSWORD
 
@@ -95,7 +95,12 @@ def test_google_not_configured(api, monkeypatch):
     from app.config import get_settings
     monkeypatch.setattr(get_settings(), "google_client_id", "")
     assert api.post("/api/auth/google/verify", json={"token": "t"}).status_code == 503
-    assert api.get("/api/auth/google", follow_redirects=False).status_code == 503
+
+
+def test_google_redirect_flow_removed(api):
+    # 轉址流程會把 token 放在網址上、也沒有 state 參數，2026-11-28 移除，只保留彈出視窗的 ID token 流程
+    assert api.get("/api/auth/google", follow_redirects=False).status_code == 404
+    assert api.get("/api/auth/google/callback?code=x", follow_redirects=False).status_code == 404
 
 
 def test_captcha_required_when_configured(api, make_user, monkeypatch):
@@ -188,6 +193,51 @@ def test_change_password_revokes_older_tokens(api, make_user):
     me = api.get("/api/auth/me", headers=new)
     assert me.status_code == 200 and "passwordChangedAt" not in me.json()["user"]
     assert api.get("/api/notifications", headers=new).status_code == 200
+
+
+def test_logout_revokes_only_this_token(api, make_user, sync_db):
+    # 登出後這個 token 立刻不能用；同一帳號在其他裝置的登入不受影響（展示前組員會共用測試帳號彩排）
+    user, h = make_user()
+    other = {"Authorization": f"Bearer {create_token(user['_id'], 'user')}"}
+    r = api.post("/api/auth/logout", headers=h)
+    assert r.status_code == 200 and r.json()["revoked"] is True
+
+    assert api.get("/api/auth/me", headers=h).status_code == 401  # 舊版格式的路由（token_user）
+    r = api.get("/api/notifications", headers=h)  # current_user
+    assert r.status_code == 401 and "已經登出" in r.text
+    assert api.post("/api/auth/verify-token", json={"token": h["Authorization"].split()[1]}).status_code == 401
+    assert api.get("/api/auth/me", headers=other).status_code == 200
+    assert api.get("/api/notifications", headers=other).status_code == 200
+
+    # 只記編號與時間，不存 token 本身；到期時間和 token 相同，到期後由 TTL 索引刪除
+    saved = sync_db.revoked_tokens.find_one()
+    assert set(saved) == {"_id", "jti", "expiresAt", "revokedAt"}
+    exp = jwt.decode(h["Authorization"].split()[1], options={"verify_signature": False})["exp"]
+    assert int(saved["expiresAt"].replace(tzinfo=timezone.utc).timestamp()) == exp
+    # 已登出的 token 再登出一次會被擋下，撤銷清單不會重複
+    assert api.post("/api/auth/logout", headers=h).status_code == 401
+    assert sync_db.revoked_tokens.count_documents({}) == 1
+
+
+def test_revoked_tokens_expire_with_the_token(api, sync_db):
+    # 撤銷清單不會一直長大：啟動時建立 TTL 索引，token 原本的到期時間一過就自動刪除
+    from app import db
+    api.portal.call(db.ensure_indexes)
+    info = sync_db.revoked_tokens.index_information().values()
+    assert any(v["key"] == [("expiresAt", 1)] and v.get("expireAfterSeconds") == 0 for v in info)
+    assert any(v["key"] == [("jti", 1)] and v.get("unique") for v in info)
+
+
+def test_logout_requires_token(api):
+    assert api.post("/api/auth/logout").status_code == 401
+
+
+def test_logout_old_token_without_jti(api, make_user, sync_db):
+    # 這次改版前發出的 token 沒有 jti，無法個別撤銷（最多 7 天後自然失效），登出仍然成功
+    user, _ = make_user()
+    r = api.post("/api/auth/logout", headers=_token_issued(user, 0))
+    assert r.status_code == 200 and r.json()["revoked"] is False
+    assert sync_db.revoked_tokens.count_documents({}) == 0
 
 
 def test_token_revoked_compares_whole_seconds():

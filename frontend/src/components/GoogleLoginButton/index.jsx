@@ -6,7 +6,8 @@ const CLIENT_ID = import.meta.env.REACT_APP_GOOGLE_CLIENT_ID;
 // 沒設定 Google 用戶端 ID 時不顯示按鈕（原本用佔位字串，按了只會出錯）
 export const googleLoginEnabled = Boolean(CLIENT_ID);
 
-const GoogleLoginButton = ({ onSuccess, onError }) => {
+// text：按鈕文字，登入頁用 signin_with（使用 Google 帳戶登入），註冊頁用 signup_with（使用 Google 帳戶註冊）
+const GoogleLoginButton = ({ onSuccess, onError, text = 'signin_with' }) => {
   const googleButtonRef = useRef(null);
   const { loginWithGoogle } = useAuth();
   const navigate = useNavigate();
@@ -36,7 +37,7 @@ const GoogleLoginButton = ({ onSuccess, onError }) => {
             theme: 'outline',
             size: 'large',
             width: '100%',
-            text: 'signin_with',
+            text,
             shape: 'rectangular',
             logo_alignment: 'left',
           }

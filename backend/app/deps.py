@@ -5,6 +5,7 @@ from fastapi import Depends, HTTPException, Request
 from app.core.ids import oid
 from app.core.security import decode_token, token_revoked
 from app.db import get_db
+from app.models import revoked_token
 
 
 def _bearer(request: Request) -> str | None:
@@ -20,6 +21,11 @@ async def _load_user(user_id) -> dict | None:
     if uid is None:
         return None
     return await get_db().users.find_one({"_id": uid}, {"password": 0})
+
+
+async def session_ended(payload: dict, user: dict) -> bool:
+    """改密碼之前發出的 token，或已經登出的 token，都不能再用。"""
+    return token_revoked(payload, user) or await revoked_token.is_revoked(payload)
 
 
 async def current_user(request: Request) -> dict:
@@ -39,6 +45,8 @@ async def current_user(request: Request) -> dict:
         raise HTTPException(401, "帳號已被停用，請聯繫管理員")
     if token_revoked(payload, user):
         raise HTTPException(401, "密碼已變更，請重新登入")
+    if await revoked_token.is_revoked(payload):
+        raise HTTPException(401, "已經登出，請重新登入")
     return user
 
 
@@ -51,7 +59,7 @@ async def optional_user(request: Request) -> dict | None:
     except jwt.InvalidTokenError:
         return None
     user = await _load_user(payload.get("userId") or payload.get("id"))
-    if user and user.get("isActive", True) and not token_revoked(payload, user):
+    if user and user.get("isActive", True) and not await session_ended(payload, user):
         return user
     return None
 
@@ -80,7 +88,7 @@ def legacy_token_user(missing: str, invalid_user: str, invalid_token: str):
         except jwt.InvalidTokenError:
             raise RawError(403, {"error": invalid_token})
         user = await _load_user(payload.get("userId"))
-        if not user or not user.get("isActive", True) or token_revoked(payload, user):
+        if not user or not user.get("isActive", True) or await session_ended(payload, user):
             raise RawError(401, {"error": invalid_user})
         return user
 

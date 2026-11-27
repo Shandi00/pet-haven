@@ -48,6 +48,10 @@ def test_connect_requires_valid_token(api, make_user, fake):
     # 改密碼之前發出的 token 不能連線
     _, rh = make_user(passwordChangedAt=datetime.now(timezone.utc) + timedelta(minutes=1))
     assert run(api, realtime.connect, "s1", {}, {"token": rh["Authorization"].split()[1]}) is False
+    # 已登出的 token 不能連線
+    _, lh = make_user()
+    assert api.post("/api/auth/logout", headers=lh).status_code == 200
+    assert run(api, realtime.connect, "s1", {}, {"token": lh["Authorization"].split()[1]}) is False
     assert run(api, realtime.connect, "s1", {}, {"token": token}) is True
     assert fake.sessions["s1"]["user_id"] == str(user["_id"])
     # 連線成功就自動加入自己的房間

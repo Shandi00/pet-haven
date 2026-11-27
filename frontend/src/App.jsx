@@ -14,7 +14,6 @@ import RegisterPage from './pages/RegisterPage';
 import ProfilePage from './pages/ProfilePage';
 import AdoptionApplicationPage from './pages/AdoptionApplicationPage';
 import MyApplicationsPage from './pages/MyApplicationsPage';
-import AuthCallbackPage from './pages/AuthCallbackPage';
 import ErrorTestPage from './pages/ErrorTestPage';
 import CommunityPage from './pages/CommunityPage';
 import CreatePostPage from './pages/CreatePostPage';
@@ -82,7 +81,6 @@ function App() {
                 <Route path="/pets/:id" element={<Layout><PetDetailPage /></Layout>} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
-                <Route path="/auth/callback" element={<AuthCallbackPage />} />
                 <Route path="/community" element={<Layout><CommunityPage /></Layout>} />
                 <Route path="/community/create" element={<Layout><CreatePostPage /></Layout>} />
                 <Route path="/community/:id" element={<Layout><PostDetailPage /></Layout>} />

@@ -204,6 +204,9 @@ export const AuthProvider = ({ children }) => {
 
   // 登出函數
   const logout = () => {
+    // 通知後端讓這個 token 失效（被偷走也不能再用）；不等回應，失敗也照樣登出
+    const token = localStorage.getItem('token');
+    if (token) authAPI.logout(token).catch(() => {});
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);

@@ -338,7 +338,8 @@
 | 人機驗證 | 使用 Cloudflare Turnstile。後端設定 `TURNSTILE_SECRET_KEY`、前端設定 `REACT_APP_TURNSTILE_SITE_KEY` 後，登入與註冊頁會顯示驗證元件，請求要帶 `captchaToken`；缺少或驗證失敗回 400 `{"error": "請先完成人機驗證"}`，並計入登入失敗次數。兩邊都沒設定時（開發、CI）不驗證 |
 | 驗證服務連不上 | 放行（記 warning），避免展示時整個登入壞掉；登入失敗次數限流仍然有效。正式營運要改成拒絕 |
 | 註冊上限 | 同一個 IP 每小時最多成功註冊 10 個帳號，超過回 429 `{"error": "註冊太頻繁，請稍後再試"}`。展示機前面有反向代理時所有人會共用同一個額度 |
-| Google 登入 | Google 的 Email 對到「用密碼註冊、還沒驗證 Email」的帳號時不自動綁定，回 409 `{"error": "這個 Email 已用密碼註冊，請用密碼登入"}`（轉址流程導回 `/login?error=email_registered`）。原因：註冊不驗證 Email，別人可以先用你的 Email 註冊，自動綁定等於把帳號交給對方。沒設定 `REACT_APP_GOOGLE_CLIENT_ID` 時前端不顯示 Google 登入 |
+| Google 登入 | Google 的 Email 對到「用密碼註冊、還沒驗證 Email」的帳號時不自動綁定，回 409 `{"error": "這個 Email 已用密碼註冊，請用密碼登入"}`。原因：註冊不驗證 Email，別人可以先用你的 Email 註冊，自動綁定等於把帳號交給對方。沒設定 `REACT_APP_GOOGLE_CLIENT_ID` 時前端不顯示 Google 登入。只保留彈出視窗的 ID token 流程（`POST /api/auth/google/verify`）；2026-11-28 移除轉址流程（`GET /api/auth/google`、`/callback`），它把 token 放在網址上，也沒有 state 參數 |
+| 登出 | `POST /api/auth/logout`（要帶 token）：這次登入的 token 記到 `revoked_tokens`，之後所有 API 與 Socket.IO 連線都不接受，回 `{"message": "Logged out successfully", "revoked": true}`；舊 token 沒有 `jti` 時 `revoked` 為 `false`（最多 7 天後自然失效）。只撤銷這一次登入，其他裝置不受影響。前端登出時送出、不等回應，失敗也照樣清掉登入狀態 |
 | Gemini 呼叫 | 全站每分鐘最多 30 次，見 §0 |
 
 ---

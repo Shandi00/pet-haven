@@ -11,9 +11,10 @@ import socketio
 
 from app.config import get_settings
 from app.core.ids import oid
-from app.core.security import decode_token, token_revoked
+from app.core.security import decode_token
 from app.core.serialize import to_json
 from app.db import get_db
+from app.deps import session_ended
 
 logger = logging.getLogger(__name__)
 audit = logging.getLogger("audit")
@@ -41,7 +42,7 @@ async def connect(sid, environ, auth=None):
         return False
     uid = oid(payload.get("userId"))
     user = await get_db().users.find_one({"_id": uid}, {"isActive": 1, "passwordChangedAt": 1}) if uid else None
-    if not user or not user.get("isActive", True) or token_revoked(payload, user):
+    if not user or not user.get("isActive", True) or await session_ended(payload, user):
         audit.info("socket_rejected reason=inactive_or_missing_user")
         return False
     await sio.save_session(sid, {"user_id": str(user["_id"])})

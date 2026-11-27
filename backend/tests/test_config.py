@@ -26,7 +26,7 @@ def test_cors_origin_list_strips_spaces(monkeypatch):
 def test_settings_repr_hides_secrets(monkeypatch):
     # 錯誤訊息或 log 印出設定時，不能露出資料庫連線字串（含密碼）與各種密鑰
     for k, v in {"MONGODB_URI": "mongodb://u:dbpass@h", "JWT_SECRET": "jwtsecret",
-                 "GOOGLE_CLIENT_SECRET": "gsecret"}.items():
+                 "GEMINI_API_KEY": "gsecret"}.items():
         monkeypatch.setenv(k, v)
     text = repr(Settings(_env_file=None)) + str(Settings(_env_file=None))
     assert not any(s in text for s in ("dbpass", "jwtsecret", "gsecret"))

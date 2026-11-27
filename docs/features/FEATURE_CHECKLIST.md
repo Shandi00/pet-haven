@@ -5,7 +5,7 @@
 ### 1.0 使用者個人資料
 | 功能編號 | 功能名稱 | 實作狀態 | 前端頁面 | 後端 API |
 |---------|---------|---------|---------|---------|
-| 1.1.1 | Google 帳號快速註冊/登入 |  | LoginPage.jsx | /api/auth/google |
+| 1.1.1 | Google 帳號快速註冊/登入 |  | LoginPage.jsx、RegisterPage.jsx | /api/auth/google/verify |
 | 1.2 | 個人使用者資料填寫 |  | RegisterPage.jsx, ProfilePage.jsx | /api/users/profile |
 | 1.3.1 | 機構使用者資料自動帶入 |  | RegisterPage.jsx | /api/auth/register |
 | 1.4 | 個人資料編輯 |  | ProfilePage.jsx | /api/users/profile |
@@ -151,7 +151,7 @@ A: 使用測試帳號登入:
    - 密碼: shelter123
 
 **Q: Google 登入功能如何測試?**
-A: 需要先在 Google Cloud Console 設定 OAuth 2.0 憑證,並在 backend/.env 設定 GOOGLE_CLIENT_ID 和 GOOGLE_CLIENT_SECRET。
+A: 需要先在 Google Cloud Console 建立 OAuth 用戶端 ID，並在 backend/.env 的 GOOGLE_CLIENT_ID 與 frontend/.env 的 REACT_APP_GOOGLE_CLIENT_ID 填入同一個值，步驟見 docs/auth/GOOGLE_LOGIN.md。
 
 **Q: 哪些 PRD 功能還沒實作?**
 A: 目前 PRD 中列出的核心功能都已實作完成。未實作的主要是:

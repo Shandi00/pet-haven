@@ -30,6 +30,9 @@ INDEXES = {
               ([("status", ASCENDING), ("publishedAt", DESCENDING)], {})],
     "comments": [([("post", ASCENDING), ("status", ASCENDING), ("createdAt", DESCENDING)], {})],
     "licensedshops": [([("govId", ASCENDING)], {"unique": True})],
+    # 登出後失效的 token：原本的到期時間一過就自動刪除
+    "revoked_tokens": [([("jti", ASCENDING)], {"unique": True}),
+                       ([("expiresAt", ASCENDING)], {"expireAfterSeconds": 0})],
 }
 
 

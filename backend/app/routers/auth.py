@@ -3,13 +3,10 @@ import logging
 import re
 import time
 from datetime import datetime, timezone
-from urllib.parse import urlencode
 
-import httpx
 import jwt
 from fastapi import APIRouter, Depends, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import RedirectResponse
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
 from pymongo import ReturnDocument
@@ -20,10 +17,11 @@ from app.core.logging import audit
 from app.core.ids import oid
 from app.core.captcha import verify_captcha
 from app.core.ratelimit import auth_limiter, register_limiter
-from app.core.security import create_token, decode_token, hash_password, token_revoked, verify_password
+from app.core.security import create_token, decode_token, hash_password, verify_password
 from app.core.validation import A, B, O, S, validate
 from app.db import get_db
-from app.deps import legacy_token_user
+from app.deps import legacy_token_user, session_ended
+from app.models import revoked_token
 from app.models.user import new_user_doc, user_json
 from app.responses import RawError
 
@@ -158,6 +156,15 @@ async def login(request: Request, body: dict | None = None):
             "user": user_json(user)}
 
 
+@router.post("/logout", summary="登出：這次登入的 token 立即失效，同一帳號在其他裝置的登入不受影響")
+async def logout(request: Request, user: dict = Depends(token_user)):
+    # token_user 已驗證過這個 token，這裡只取出編號記到撤銷清單
+    token = (request.headers.get("authorization") or "").split(" ")[1]
+    revoked = await revoked_token.revoke(decode_token(token))
+    audit("logout", user=user["_id"])
+    return {"message": "Logged out successfully", "revoked": revoked}
+
+
 @router.get("/me", summary="取得目前使用者")
 async def me(user: dict = Depends(token_user)):
     return {"user": user_json(user)}
@@ -225,7 +232,7 @@ async def verify_token(body: dict | None = None):
         raise RawError(401, {"valid": False, "error": "Invalid token"})
     uid = oid(payload.get("userId"))
     user = await get_db().users.find_one({"_id": uid}, {"password": 0}) if uid else None
-    if not user or not user.get("isActive", True) or token_revoked(payload, user):
+    if not user or not user.get("isActive", True) or await session_ended(payload, user):
         raise _err(401, "Invalid token")
     return {"valid": True, "user": user_json(user)}
 
@@ -295,49 +302,3 @@ async def google_verify(request: Request, body: dict | None = None):
     audit("login_success", user=user["_id"], provider="google")
     return {"message": "Google login successful", "token": create_token(user["_id"], user.get("role", "user")),
             "user": user_json(user)}
-
-
-@router.get("/google", summary="Google 登入（轉址）")
-async def google_redirect(request: Request):
-    s = get_settings()
-    if not s.google_client_id:
-        raise _err(503, "Google OAuth not configured")
-    redirect_uri = s.google_callback_url or str(request.url_for("google_callback"))
-    query = urlencode({
-        "client_id": s.google_client_id, "redirect_uri": redirect_uri, "response_type": "code",
-        "scope": "openid email profile", "access_type": "offline", "prompt": "consent",
-    })
-    return RedirectResponse(f"https://accounts.google.com/o/oauth2/v2/auth?{query}")
-
-
-async def _exchange_code(code: str) -> dict:
-    s = get_settings()
-    async with httpx.AsyncClient(timeout=10) as client:
-        r = await client.post("https://oauth2.googleapis.com/token", data={
-            "code": code, "client_id": s.google_client_id, "client_secret": s.google_client_secret,
-            "redirect_uri": s.google_callback_url, "grant_type": "authorization_code",
-        })
-        return r.json()
-
-
-@router.get("/google/callback", summary="Google 登入回呼", name="google_callback")
-async def google_callback(code: str | None = None, error: str | None = None):
-    front = get_settings().frontend_url
-    if error:
-        return RedirectResponse(f"{front}/login?error=google_auth_failed")
-    if not code:
-        return RedirectResponse(f"{front}/login?error=no_code")
-    try:
-        token_data = await _exchange_code(code)
-        if not token_data.get("id_token"):
-            raise ValueError("No id_token received")
-        payload = await run_in_threadpool(_verify_google_id_token, token_data["id_token"])
-        if not payload.get("email_verified"):
-            return RedirectResponse(f"{front}/login?error=email_not_verified")
-        user = await _google_user(payload)
-        return RedirectResponse(f"{front}/auth/callback?token={create_token(user['_id'], user.get('role', 'user'))}")
-    except EmailTakenByPassword:
-        return RedirectResponse(f"{front}/login?error=email_registered")
-    except Exception:
-        logger.exception("Google callback 失敗")
-        return RedirectResponse(f"{front}/login?error=callback_failed")

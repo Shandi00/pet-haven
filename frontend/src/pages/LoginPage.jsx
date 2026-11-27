@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../services/auth';
@@ -28,16 +28,6 @@ const LoginPage = () => {
     setCaptchaToken('');
     setCaptchaKey((k) => k + 1);
   };
-
-  // Google 登入失敗時後端會導回 /login?error=...
-  useEffect(() => {
-    const code = new URLSearchParams(window.location.search).get('error');
-    if (code) {
-      setError('email', {
-        message: code === 'email_registered' ? '這個 Email 已用密碼註冊，請用密碼登入' : 'Google 登入失敗，請再試一次',
-      });
-    }
-  }, [setError]);
 
   const onSubmit = async (data) => {
     if (isCaptchaEnabled() && !captchaToken) {

@@ -16,11 +16,9 @@ class Settings(BaseSettings):
     jwt_secret: str = Field(min_length=1, repr=False)
     # development 時登入限制較寬鬆；test 時不限制
     app_env: str = "development"
-    frontend_url: str = "http://localhost:3000"
 
+    # Google 登入只用前端的彈出視窗（ID token），後端用這個驗證；2026-11-28 移除會把 token 放在網址上的轉址流程
     google_client_id: str = ""
-    google_client_secret: str = Field("", repr=False)
-    google_callback_url: str = "http://localhost:5000/api/auth/google/callback"
 
     # AI（T12）：只在後端讀取；規則見 docs/api/新增API契約.md §0
     gemini_api_key: SecretStr = SecretStr("")  # SecretStr：設定被印出或記錄時不會露出金鑰
