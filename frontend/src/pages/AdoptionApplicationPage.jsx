@@ -5,6 +5,7 @@ import { petAPI } from '../services/api';
 import { useAuth } from '../services/auth';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Send, User, Home, Briefcase, Heart } from 'lucide-react';
+import { speciesLabel } from '../utils/petFormData';
 
 const AdoptionApplicationPage = () => {
   const { petId } = useParams();
@@ -365,7 +366,7 @@ const AdoptionApplicationPage = () => {
           <div>
             <h3 className="text-lg font-semibold text-gray-900">{pet.name}</h3>
             <p className="text-sm text-gray-600">
-              {pet.species} · {pet.breed} · {pet.ageDescription || '年齡未知'}
+              {speciesLabel(pet.species)} · {pet.breed} · {pet.ageDescription || '年齡未知'}
             </p>
             <p className="text-sm text-gray-600">{pet.shelterInfo?.name}</p>
           </div>

@@ -46,6 +46,12 @@ export const PET_TRAITS = [
 const TRAIT_LABEL = Object.fromEntries(PET_TRAITS.map(({ value, label }) => [value, label]));
 export const traitLabel = (value) => TRAIT_LABEL[value] || value;
 
+// 物種：值與後端 SPECIES 一致；畫面顯示中文（T07 問題 D：申請頁與我的申請原本顯示 dog）
+const SPECIES_LABEL = {
+  dog: '狗', cat: '貓', rabbit: '兔子', bird: '鳥', hamster: '倉鼠', 'guinea-pig': '天竺鼠', other: '其他',
+};
+export const speciesLabel = (value) => SPECIES_LABEL[value] || value || '';
+
 // 「相處」下拉選單的選項值與表單狀態互換：不確定 = null
 export const GOOD_WITH_VALUE = { null: '', true: 'true', false: 'false' };
 export const GOOD_WITH_STATE = { '': null, true: true, false: false };
