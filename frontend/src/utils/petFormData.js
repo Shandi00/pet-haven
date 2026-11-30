@@ -35,6 +35,17 @@ export const pickPhotos = (files, current = 0) => {
   return { photos: ok.slice(0, room), errors };
 };
 
+// 個性標籤：值與後端 app/models/pet.py 的 TRAITS 一致（順序相同），畫面一律顯示中文
+export const PET_TRAITS = [
+  { value: 'friendly', label: '友善' }, { value: 'shy', label: '害羞' }, { value: 'playful', label: '愛玩' },
+  { value: 'calm', label: '冷靜' }, { value: 'energetic', label: '活潑' }, { value: 'independent', label: '獨立' },
+  { value: 'social', label: '社交' }, { value: 'protective', label: '保護性' }, { value: 'gentle', label: '溫和' },
+  { value: 'curious', label: '好奇' }, { value: 'loyal', label: '忠誠' }, { value: 'active', label: '活躍' },
+  { value: 'quiet', label: '安靜' },
+];
+const TRAIT_LABEL = Object.fromEntries(PET_TRAITS.map(({ value, label }) => [value, label]));
+export const traitLabel = (value) => TRAIT_LABEL[value] || value;
+
 // 「相處」下拉選單的選項值與表單狀態互換：不確定 = null
 export const GOOD_WITH_VALUE = { null: '', true: 'true', false: 'false' };
 export const GOOD_WITH_STATE = { '': null, true: true, false: false };

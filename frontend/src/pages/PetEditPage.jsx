@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from 'react-query';
 import { petAPI } from '../services/api';
 import { ArrowLeft, Save, AlertCircle, DollarSign, X, Plus, Heart, Users, Activity } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import PetTraitPicker from '../components/PetTraitPicker';
 
 const PetEditPage = () => {
   const { id } = useParams();
@@ -191,19 +192,6 @@ const PetEditPage = () => {
     setFormData(prev => ({
       ...prev,
       tags: prev.tags.filter(tag => tag !== tagToRemove)
-    }));
-  };
-
-  // 個性特質管理
-  const handleToggleTrait = (trait) => {
-    setFormData(prev => ({
-      ...prev,
-      personality: {
-        ...prev.personality,
-        traits: prev.personality.traits.includes(trait)
-          ? prev.personality.traits.filter(t => t !== trait)
-          : [...prev.personality.traits, trait]
-      }
     }));
   };
 
@@ -551,41 +539,12 @@ const PetEditPage = () => {
             </select>
           </div>
 
-          {/* 個性標籤 */}
+          {/* 個性標籤（與建檔頁共用元件） */}
           <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              個性標籤
-            </label>
-            <div className="flex flex-wrap gap-2">
-              {['friendly', 'shy', 'playful', 'calm', 'energetic', 
-                'independent', 'social', 'protective', 'gentle', 
-                'curious', 'loyal', 'active', 'quiet'].map(trait => (
-                <button
-                  key={trait}
-                  type="button"
-                  onClick={() => handleToggleTrait(trait)}
-                  className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
-                    formData.personality.traits.includes(trait)
-                      ? 'bg-primary-600 text-white'
-                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                  }`}
-                >
-                  {trait === 'friendly' && '友善'}
-                  {trait === 'shy' && '害羞'}
-                  {trait === 'playful' && '愛玩'}
-                  {trait === 'calm' && '冷靜'}
-                  {trait === 'energetic' && '活潑'}
-                  {trait === 'independent' && '獨立'}
-                  {trait === 'social' && '社交'}
-                  {trait === 'protective' && '保護性'}
-                  {trait === 'gentle' && '溫和'}
-                  {trait === 'curious' && '好奇'}
-                  {trait === 'loyal' && '忠誠'}
-                  {trait === 'active' && '活躍'}
-                  {trait === 'quiet' && '安靜'}
-                </button>
-              ))}
-            </div>
+            <PetTraitPicker
+              value={formData.personality.traits}
+              onChange={(traits) => setFormData(prev => ({ ...prev, personality: { ...prev.personality, traits } }))}
+            />
           </div>
 
           {/* 適合對象 */}
