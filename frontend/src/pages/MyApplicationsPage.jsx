@@ -8,6 +8,7 @@ import { toast } from 'react-hot-toast';
 import { useQueryClient } from 'react-query';
 import { motion } from 'framer-motion';
 import { Button, Modal } from '../components/ui';
+import { speciesLabel } from '../utils/petFormData';
 
 // 狀態分頁；值和後端 status 一致，由後端 ?status= 篩選
 const STATUS_TABS = [
@@ -241,7 +242,7 @@ const MyApplicationsPage = () => {
                           {application.pet?.name}
                         </Link>
                         <p className="text-sm text-gray-600 mt-1">
-                          {application.pet?.species} · {application.pet?.breed}
+                          {speciesLabel(application.pet?.species)} · {application.pet?.breed}
                         </p>
                       </div>
                       {getStatusBadge(application.status)}

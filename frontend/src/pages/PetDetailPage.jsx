@@ -5,6 +5,7 @@ import { petAPI, generalAPI } from '../services/api';
 import { useAuth } from '../services/auth';
 import MatchAnalysisPanel from '../components/MatchAnalysisPanel';
 import toast from 'react-hot-toast';
+import { speciesLabel, traitLabel } from '../utils/petFormData';
 import { 
   Heart, 
   MapPin, 
@@ -185,19 +186,6 @@ const PetDetailPage = () => {
     }
   };
 
-  const getSpeciesLabel = (species) => {
-    const labels = {
-      dog: '狗',
-      cat: '貓',
-      rabbit: '兔子',
-      bird: '鳥',
-      hamster: '倉鼠',
-      'guinea-pig': '天竺鼠',
-      other: '其他'
-    };
-    return labels[species] || species;
-  };
-
   const getSizeLabel = (size) => {
     const labels = {
       small: '小型',
@@ -319,7 +307,7 @@ const PetDetailPage = () => {
           <div className="mb-6">
             <h1 className="text-3xl font-bold text-gray-900 mb-2">{pet.name}</h1>
             <p className="text-xl text-gray-600 mb-4">
-              {getSpeciesLabel(pet.species)} • {pet.breed}
+              {speciesLabel(pet.species)} • {pet.breed}
             </p>
             
             {/* 送養者資訊 */}
@@ -388,7 +376,7 @@ const PetDetailPage = () => {
                     key={index}
                     className="px-3 py-1 bg-primary-100 text-primary-800 rounded-full text-sm"
                   >
-                    {trait}
+                    {traitLabel(trait)}
                   </span>
                 ))}
               </div>
