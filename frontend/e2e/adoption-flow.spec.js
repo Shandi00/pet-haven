@@ -1,5 +1,5 @@
 // T17 展示主線後半：認養者送出申請 → 收容所審核通過 → 完成認養 → 認養者看到狀態更新。
-// 需要前後端都在執行，且已跑過 `npm run seed`（收容所帳號 shelter@example.com 與 8 隻動物）。
+// 需要前後端都在執行，且已跑過 `npm run seed`（收容所帳號 shelter@example.com 與 12 隻動物）。
 // 每次執行建立一個新的認養者帳號；結束時把用到的動物改回「待認養」，讓下次與展示仍可使用。
 const { test, expect, request: pwRequest } = require('@playwright/test');
 

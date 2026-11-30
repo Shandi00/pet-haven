@@ -32,6 +32,50 @@ def shelter_password() -> str:
     return get_settings().seed_shelter_password.get_secret_value() or DEFAULT_SHELTER_PASSWORD
 
 
+# T08 固定測資：越權測試與配對驗證共用。密碼和收容所帳號相同（SEED_SHELTER_PASSWORD 或預設密碼），
+# 只能用在本機與 CI。profiles 依 PUT /api/matching/profile/* 寫入的欄位，分別放進三份配對檔案。
+FIXTURE_USERS = [
+    # 越權測試：不是任何種子動物的擁有者，審核或完成別人動物的申請要回 403
+    {"username": "lovepets_shelter2", "name": "第二收容所", "email": "shelter2@example.com",
+     "firstName": "第二", "lastName": "收容所", "role": "shelter"},
+    # 三份配對檔案都已填好；有小孩，Top 3 要篩掉不適合小孩的動物
+    {"username": "adopter_full", "email": "adopter.full@example.com", "firstName": "配對完整", "role": "user",
+     "profiles": {
+         "lifestyleProfile": {"activityLevel": "high", "availableTime": "extensive", "housingType": "house-with-yard"},
+         "experienceProfile": {"petOwnershipExperience": "experienced"},
+         "environmentProfile": {"hasChildren": True, "hasOtherPets": False, "hasAllergies": False},
+     }},
+    # 配對檔案全部空白（新註冊的預設值），測試缺漏欄位與小遊戲
+    {"username": "adopter_empty", "email": "adopter.empty@example.com", "firstName": "配對空白", "role": "user"},
+]
+
+# seed_pets.json 裡的固定測資動物（T08），測試用名稱找
+FIXTURE_PET_NO_GOOD_WITH = "豆豆"    # 沒有相處對象、個性標籤為空
+FIXTURE_PET_SHORT_DESC = "球球"      # 描述只有一句
+FIXTURE_PET_NO_CHILDREN = "阿虎"     # 不適合小孩
+FIXTURE_PET_NO_OTHER_PETS = "毛毛"   # 不適合其他寵物
+
+
+async def ensure_account(spec: dict, custom_password: str) -> dict:
+    """帳號不存在就建立；已存在且有設定 SEED_SHELTER_PASSWORD 時換成指定密碼。回傳使用者文件。"""
+    db = get_db()
+    spec = dict(spec)
+    profiles = spec.pop("profiles", {})
+    user = await db.users.find_one({"email": spec["email"]})
+    if user:
+        if custom_password:
+            # 資料庫可能先前用預設密碼 seed 過，有設定時一律換成指定的密碼，同時讓舊 token 失效
+            await db.users.update_one({"_id": user["_id"]}, {"$set": {
+                "password": hash_password(custom_password), "passwordChangedAt": datetime.now(timezone.utc)}})
+        return user
+    user = new_user_doc(**spec, password=hash_password(shelter_password()))
+    for key, fields in profiles.items():
+        user[key].update(fields)
+    user["_id"] = (await db.users.insert_one(user)).inserted_id
+    print(f" 帳號已建立：{spec['email']}")
+    return user
+
+
 # 首頁「成功故事」的示範資料：原本寫死在 HomePage.jsx，2026-11-27 改存資料庫（社群的領養故事貼文）。
 # 作者是示範帳號：Email 用保留的 .test 網域、密碼隨機產生且不保存（沒有人能登入），貼文標籤加「示範」。
 # 不連到 seed 的寵物，避免「小白已找到家」但小白仍在待認養列表上；照片也不和 seed 寵物共用。
@@ -89,20 +133,12 @@ async def remove_demo() -> dict:
 
 async def seed(clear: bool = False) -> dict:
     db = get_db()
-    shelter = await db.users.find_one({"email": SHELTER["email"]})
     custom = get_settings().seed_shelter_password.get_secret_value()
-    if shelter:
-        print(" 使用現有收容所帳號")
-        if custom:
-            # 資料庫可能先前用預設密碼 seed 過，有設定時一律換成指定的密碼
-            # 同時讓用舊密碼登入的 token 失效
-            await db.users.update_one({"_id": shelter["_id"]}, {"$set": {
-                "password": hash_password(custom), "passwordChangedAt": datetime.now(timezone.utc)}})
-            print(" 已依 SEED_SHELTER_PASSWORD 更新收容所密碼")
-    else:
-        shelter = new_user_doc(**SHELTER, password=hash_password(shelter_password()))
-        shelter["_id"] = (await db.users.insert_one(shelter)).inserted_id
-        print(f" 收容所帳號已建立：{SHELTER['email']}")
+    shelter = await ensure_account(SHELTER, custom)
+    for spec in FIXTURE_USERS:
+        await ensure_account(spec, custom)
+    if custom:
+        print(" 已依 SEED_SHELTER_PASSWORD 更新測試帳號密碼")
     if clear:
         await db.pets.delete_many({})
         print("  已清除現有寵物資料")

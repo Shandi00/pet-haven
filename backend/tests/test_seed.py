@@ -8,18 +8,73 @@ def _login(api, password):
     return api.post("/api/auth/login", json={"email": "shelter@example.com", "password": password})
 
 
+FIXTURE_EMAILS = {"shelter@example.com", "shelter2@example.com", "adopter.full@example.com",
+                  "adopter.empty@example.com"}
+
+
 def test_seed_is_idempotent_and_valid(api, sync_db, monkeypatch):
     # 測的是沒設定 SEED_SHELTER_PASSWORD 的情況；不能受本機 backend/.env 的設定影響
     monkeypatch.setattr(get_settings(), "seed_shelter_password", SecretStr(""))
     first = api.portal.call(seed.seed)
-    assert first["added"] == 8 and first["skipped"] == 0
+    assert first["added"] == 12 and first["skipped"] == 0
     second = api.portal.call(seed.seed)
-    assert second["added"] == 0 and second["skipped"] == 8
-    assert sync_db.users.count_documents({"email": "shelter@example.com"}) == 1
+    assert second["added"] == 0 and second["skipped"] == 12
+    # 重跑不會重複建立帳號（T08）
+    emails = [u["email"] for u in sync_db.users.find({"email": {"$regex": "@example[.]com$"}})]
+    assert sorted(emails) == sorted(FIXTURE_EMAILS)
     pets = api.get("/api/pets", params={"limit": 20}).json()["pets"]
-    assert len(pets) == 8 and all(p["createdBy"]["username"] == "lovepets_shelter" for p in pets)
+    assert len(pets) == 12 and all(p["createdBy"]["username"] == "lovepets_shelter" for p in pets)
     r = _login(api, seed.DEFAULT_SHELTER_PASSWORD)
     assert r.status_code == 200 and r.json()["user"]["role"] == "shelter"
+
+
+def _login_as(api, email, password=seed.DEFAULT_SHELTER_PASSWORD):
+    return api.post("/api/auth/login", json={"email": email, "password": password})
+
+
+def test_seed_fixture_accounts(api, sync_db, monkeypatch):
+    # T08：越權測試用的第二個收容所，以及配對檔案填滿／全空的兩個認養者
+    monkeypatch.setattr(get_settings(), "seed_shelter_password", SecretStr(""))
+    api.portal.call(seed.seed)
+    for email, role in (("shelter2@example.com", "shelter"), ("adopter.full@example.com", "user"),
+                        ("adopter.empty@example.com", "user")):
+        r = _login_as(api, email)
+        assert r.status_code == 200 and r.json()["user"]["role"] == role, email
+
+    shelter2 = sync_db.users.find_one({"email": "shelter2@example.com"})
+    assert sync_db.pets.count_documents({"createdBy": shelter2["_id"]}) == 0  # 不擁有任何種子動物
+
+    full = sync_db.users.find_one({"email": "adopter.full@example.com"})
+    assert full["lifestyleProfile"]["activityLevel"] == "high"
+    assert full["lifestyleProfile"]["availableTime"] == "extensive"
+    assert full["lifestyleProfile"]["housingType"] == "house-with-yard"
+    assert full["experienceProfile"]["petOwnershipExperience"] == "experienced"
+    env = full["environmentProfile"]
+    assert env["hasChildren"] is True and env["hasOtherPets"] is False and env["hasAllergies"] is False
+
+    empty = sync_db.users.find_one({"email": "adopter.empty@example.com"})
+    assert "activityLevel" not in empty["lifestyleProfile"]
+    assert "hasChildren" not in empty["environmentProfile"]
+    assert empty["gameProfile"] is None
+
+
+def test_seed_fixture_pets_cover_missing_fields_and_hard_rules(api, sync_db):
+    api.portal.call(seed.seed)
+    pets = {p["name"]: p for p in sync_db.pets.find()}
+    # 欄位缺漏：一隻沒有相處對象、個性標籤為空；一隻描述只有一句
+    no_good_with = pets[seed.FIXTURE_PET_NO_GOOD_WITH]["personality"]
+    assert no_good_with["traits"] == [] and not any((no_good_with.get("goodWith") or {}).values())
+    assert pets[seed.FIXTURE_PET_SHORT_DESC]["description"].count("。") <= 1
+
+    # 硬條件：adopter.full 有小孩，Top 3 要篩掉不適合小孩的狗；不適合其他寵物的狗不受影響（沒有其他寵物）
+    from app.services.top3 import passes_hard_rules
+    full = sync_db.users.find_one({"email": "adopter.full@example.com"})
+    no_kids = pets[seed.FIXTURE_PET_NO_CHILDREN]
+    no_pets = pets[seed.FIXTURE_PET_NO_OTHER_PETS]
+    assert no_kids["species"] == "dog" and no_kids["personality"]["goodWith"]["children"] is False
+    assert no_pets["species"] == "dog" and no_pets["personality"]["goodWith"]["otherPets"] is False
+    assert not passes_hard_rules(no_kids, full, set())
+    assert passes_hard_rules(no_pets, full, set())
 
 
 def test_seed_adds_demo_adoption_stories_once_and_can_remove_them(api, sync_db):
@@ -55,3 +110,7 @@ def test_seed_resets_existing_password_when_env_set(api, monkeypatch):
     api.portal.call(seed.seed)
     assert _login(api, "DemoOnly9x").status_code == 200
     assert _login(api, seed.DEFAULT_SHELTER_PASSWORD).status_code == 401
+    # T08 的測試帳號也一起換掉，共用資料庫上不留公開的預設密碼
+    for email in FIXTURE_EMAILS - {"shelter@example.com"}:
+        assert _login_as(api, email, "DemoOnly9x").status_code == 200, email
+        assert _login_as(api, email).status_code == 401, email

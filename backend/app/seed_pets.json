@@ -412,5 +412,193 @@
     "description": "咪咪是一隻親人的美短貓,個性活潑友善,喜歡跟人互動。銀色虎斑花紋非常漂亮,是很受歡迎的品種。適應力強,很容易融入新家庭,是理想的家庭寵物。",
     "createdBy": "__SHELTER__",
     "featured": true
+  },
+  {
+    "name": "豆豆",
+    "species": "cat",
+    "breed": "米克斯",
+    "gender": "female",
+    "age": {
+      "value": 2,
+      "unit": "years"
+    },
+    "ageCategory": "adult",
+    "size": "medium",
+    "weight": 4,
+    "color": "橘白色",
+    "healthStatus": {
+      "vaccinated": true,
+      "spayed": true,
+      "microchipped": true
+    },
+    "personality": {
+      "traits": [],
+      "activityLevel": "moderate"
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1596854407944-bf87f6fdd49e?w=600",
+        "filename": "orange-white-cat.jpg",
+        "isPrimary": true,
+        "caption": "橘白色的豆豆"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-05-01T00:00:00.000Z",
+      "source": "stray",
+      "location": "台北市愛心收容所",
+      "kennel": "C201"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 1000,
+    "description": "豆豆是一隻橘白色的米克斯貓,剛進收容所不久,工作人員還在觀察牠的個性與相處情況。目前知道牠食慾正常、會使用貓砂,其他資料會陸續補上。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "球球",
+    "species": "dog",
+    "breed": "巴哥",
+    "gender": "male",
+    "age": {
+      "value": 5,
+      "unit": "years"
+    },
+    "ageCategory": "adult",
+    "size": "small",
+    "weight": 8,
+    "color": "黑色",
+    "healthStatus": {
+      "vaccinated": true,
+      "spayed": true,
+      "microchipped": true
+    },
+    "personality": {
+      "traits": [
+        "calm",
+        "gentle"
+      ],
+      "goodWith": {
+        "children": true,
+        "otherPets": true,
+        "strangers": true
+      },
+      "activityLevel": "low"
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1517849845537-4d257902454a?w=600",
+        "filename": "black-pug.jpg",
+        "isPrimary": true,
+        "caption": "安靜的球球"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-05-01T00:00:00.000Z",
+      "source": "owner-surrender",
+      "location": "台北市愛心收容所",
+      "kennel": "A105"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 1500,
+    "description": "球球是一隻性格穩定、喜歡窩在人腳邊休息的黑色巴哥犬,每天短短散步就很滿足,很適合住在公寓、作息規律的家庭。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "阿虎",
+    "species": "dog",
+    "breed": "米克斯",
+    "gender": "male",
+    "age": {
+      "value": 3,
+      "unit": "years"
+    },
+    "ageCategory": "adult",
+    "size": "medium",
+    "weight": 18,
+    "color": "白底黑斑",
+    "healthStatus": {
+      "vaccinated": true,
+      "spayed": true,
+      "microchipped": true
+    },
+    "personality": {
+      "traits": [
+        "energetic",
+        "protective"
+      ],
+      "goodWith": {
+        "children": false,
+        "otherPets": true,
+        "strangers": false
+      },
+      "activityLevel": "high"
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1477884213360-7e9d7dcc1e48?w=600",
+        "filename": "white-black-dog.jpg",
+        "isPrimary": true,
+        "caption": "精力充沛的阿虎"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-05-01T00:00:00.000Z",
+      "source": "stray",
+      "location": "台北市愛心收容所",
+      "kennel": "B108"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 1000,
+    "description": "阿虎是一隻精力旺盛的米克斯犬,每天需要大量運動。牠對突然的動作和聲音比較敏感,被小朋友追著跑時會緊張,所以建議認養家庭沒有年幼的孩子。適合有養狗經驗、能每天陪牠跑步的飼主。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "毛毛",
+    "species": "dog",
+    "breed": "鬆獅犬",
+    "gender": "female",
+    "age": {
+      "value": 4,
+      "unit": "years"
+    },
+    "ageCategory": "adult",
+    "size": "large",
+    "weight": 25,
+    "color": "淺棕色",
+    "healthStatus": {
+      "vaccinated": true,
+      "spayed": true,
+      "microchipped": true
+    },
+    "personality": {
+      "traits": [
+        "independent",
+        "calm"
+      ],
+      "goodWith": {
+        "children": true,
+        "otherPets": false,
+        "strangers": true
+      },
+      "activityLevel": "low"
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1505628346881-b72b27e84530?w=600",
+        "filename": "chow-chow.jpg",
+        "isPrimary": true,
+        "caption": "毛茸茸的毛毛"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-05-01T00:00:00.000Z",
+      "source": "owner-surrender",
+      "location": "台北市愛心收容所",
+      "kennel": "B110"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 2000,
+    "description": "毛毛是一隻個性獨立的鬆獅犬,對人溫和、願意讓陌生人摸摸。牠習慣獨佔自己的空間,和其他狗或貓同處時容易緊張,建議成為家中唯一的寵物。",
+    "createdBy": "__SHELTER__"
   }
 ]

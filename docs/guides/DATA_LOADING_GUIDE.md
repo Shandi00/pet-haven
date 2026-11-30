@@ -30,8 +30,9 @@ node seed.js --clear
 ### 步驟 3:查看結果
 
 執行成功後,您會看到:
--  8 隻寵物資料 (5隻狗 + 3隻貓)
+-  12 隻寵物資料 (7隻狗 + 5隻貓；其中 4 隻是 T08 固定測資，見 `backend/seed.py`)
 -  1 個收容所帳號: \shelter@example.com\ / \shelter123\（預設密碼只能用在本機與 CI；展示機請在 `backend/.env` 設定 `SEED_SHELTER_PASSWORD`）
+-  T08 固定測資帳號（密碼同收容所）：`shelter2@example.com`（越權測試，不擁有任何動物）、`adopter.full@example.com`（配對檔案填滿、有小孩）、`adopter.empty@example.com`（配對檔案空白）
 
 ---
 
