@@ -1,0 +1,46 @@
+// T08「供前端、配對與 AI 驗證共用」：用 seed 的固定測資帳號打開真實的推薦頁（不用假資料模式）。
+// 需要前後端都在執行，且已跑過 `npm run seed`（T08 固定測資）。只讀取推薦，不按適合／不適合，不會改到固定測資。
+// 後端有設定 GEMINI_API_KEY 時理由會呼叫 Gemini，失敗或逾時會退回規則理由，兩種都算通過。
+const { test, expect } = require('@playwright/test');
+
+// seed 測試帳號，只用在本機與 CI（見 AGENTS.md / backend/seed.py）；T08 的帳號與收容所同一組密碼
+const PASSWORD = process.env.SEED_SHELTER_PASSWORD || 'shelter123';
+const FULL = 'adopter.full@example.com'; // 配對檔案填滿、有小孩
+const EMPTY = 'adopter.empty@example.com'; // 配對檔案全空
+const NO_CHILDREN_PET = '阿虎'; // seed 的固定測資動物：不適合小孩（backend/seed.py FIXTURE_PET_NO_CHILDREN）
+
+async function loginTo(page, email, path) {
+  await page.goto(`/login?redirect=${encodeURIComponent(path)}`, { waitUntil: 'networkidle' });
+  // 確定不是假資料模式
+  await page.evaluate(() => window.localStorage.removeItem('useMockData'));
+  await page.fill('input#email', email);
+  await page.fill('input#password', PASSWORD);
+  await page.locator('button[type="submit"]').filter({ hasText: '登入' }).click();
+  await page.waitForURL(`**${path}`, { timeout: 20000 });
+}
+
+const dislikeButtons = (page) => page.getByRole('button', { name: / 不適合$/ });
+
+test.describe('真實 Top 3 與 T08 固定測資', () => {
+  test('配對檔案全空的帳號，推薦頁先請他玩配對遊戲', async ({ page }) => {
+    await loginTo(page, EMPTY, '/recommendations');
+    await expect(page.getByRole('heading', { name: '先陪我玩個小遊戲吧！' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole('button', { name: '開始配對遊戲' })).toBeVisible();
+  });
+
+  test('有小孩的帳號看到 3 隻推薦且附理由，不適合小孩的阿虎被篩掉', async ({ page }) => {
+    test.setTimeout(90000); // 第一次產生理由要等 Gemini，最多約 8 秒一隻
+    await loginTo(page, FULL, '/recommendations');
+    // 固定測資帳號沒玩過遊戲，先略過遊戲直接看推薦
+    await page.getByRole('button', { name: '先看推薦' }).click();
+
+    await expect(dislikeButtons(page)).toHaveCount(3, { timeout: 45000 });
+    const names = await dislikeButtons(page).evaluateAll(
+      (els) => els.map((el) => el.getAttribute('aria-label').replace(/ 不適合$/, '')));
+    expect(names).not.toContain(NO_CHILDREN_PET);
+    expect(new Set(names).size).toBe(3);
+
+    // 每張卡片都有理由；AI 失敗時要標示是規則推薦
+    await expect(page.getByRole('list', { name: '推薦原因' })).toHaveCount(3);
+  });
+});
