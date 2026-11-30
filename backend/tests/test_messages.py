@@ -54,9 +54,43 @@ def test_unread_and_read_all(api, make_user, sync_db):
     alice, ah = make_user()
     bob, bh = make_user()
     api.post("/api/messages", json={"receiver": str(bob["_id"]), "content": "1"}, headers=ah)
-    # 新訊息狀態是 sent，舊版只把 delivered 算未讀
+    # delivered 也算未讀（新訊息是 sent 的情況見 test_new_messages_count_as_unread_until_read）
     sync_db.messages.update_many({}, {"$set": {"status": "delivered"}})
     assert api.get("/api/messages/unread-count", headers=bh).json()["data"]["unreadCount"] == 1
     r = api.post(f"/api/messages/conversation/{alice['_id']}/read-all", headers=bh).json()
     assert r["data"]["modifiedCount"] == 1
     assert api.get("/api/messages/unread-count", headers=bh).json()["data"]["unreadCount"] == 0
+
+
+def test_new_messages_count_as_unread_until_read(api, make_user):
+    # T07 問題 C：新訊息存成 sent，原本未讀只算 delivered，又沒有地方會改成 delivered，所以未讀數永遠是 0
+    alice, ah = make_user()
+    bob, bh = make_user()
+
+    def unread(h):
+        return api.get("/api/messages/unread-count", headers=h).json()["data"]["unreadCount"]
+
+    def conv_unread(h):
+        return api.get("/api/messages/conversations", headers=h).json()["data"][0]["unreadCount"]
+
+    for text in ("1", "2"):
+        assert api.post("/api/messages", json={"receiver": str(bob["_id"]), "content": text},
+                        headers=ah).status_code == 201
+    assert unread(bh) == 2 and conv_unread(bh) == 2
+    assert unread(ah) == 0 and conv_unread(ah) == 0  # 自己送出的不算
+
+    # 開啟對話就算讀過
+    api.get(f"/api/messages/conversation/{alice['_id']}", headers=bh)
+    assert unread(bh) == 0 and conv_unread(bh) == 0
+
+    # 單則標記已讀
+    mid = api.post("/api/messages", json={"receiver": str(bob["_id"]), "content": "3"}, headers=ah).json()
+    mid = (mid.get("data") or {}).get("_id") or mid["data"]["message"]["_id"]
+    assert unread(bh) == 1
+    api.post(f"/api/messages/{mid}/read", headers=bh)
+    assert unread(bh) == 0
+
+    # 整段對話標記已讀
+    api.post("/api/messages", json={"receiver": str(bob["_id"]), "content": "4"}, headers=ah)
+    r = api.post(f"/api/messages/conversation/{alice['_id']}/read-all", headers=bh).json()
+    assert r["data"]["modifiedCount"] == 1 and unread(bh) == 0
