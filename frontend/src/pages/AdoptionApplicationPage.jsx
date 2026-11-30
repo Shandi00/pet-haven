@@ -140,7 +140,8 @@ const AdoptionApplicationPage = () => {
       onSuccess: () => {
         toast.success('認養申請已提交！我們會儘快審核並與您聯繫。');
         setTimeout(() => {
-          navigate('/profile?tab=applications');
+          // 個人中心沒有「申請」分頁，直接到「我的申請」看進度（T07 問題 A）
+          navigate('/my-applications');
         }, 2000);
       },
       onError: (error) => {
