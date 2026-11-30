@@ -39,6 +39,42 @@ test.describe('配對檔案分頁', () => {
     await expect(activitySelect(page)).toHaveValue('high');
   });
 
+  test('經驗與家庭環境儲存後重新整理仍保留（T08 可正常寫入）', async ({ page }) => {
+    await loginTo(page, '/profile?tab=matching');
+    await page.getByRole('button', { name: '手動修改配對檔案' }).click();
+
+    await page.getByRole('button', { name: '養寵物經驗', exact: true }).click();
+    const experienceSelect = page.locator('select:has(option[value="experienced"])');
+    await experienceSelect.selectOption('experienced');
+    await page.getByLabel('我有寵物訓練經驗').setChecked(true);
+    await page.getByRole('button', { name: '儲存經驗檔案', exact: true }).click();
+    await expect(page.getByText('經驗檔案已儲存')).toBeVisible();
+
+    await page.getByRole('button', { name: '家庭環境', exact: true }).click();
+    await page.getByLabel('家中有小孩').setChecked(true);
+    await page.getByLabel('4-6 歲').setChecked(true);
+    await page.getByLabel('家中有其他寵物').setChecked(false);
+    await page.getByLabel('有寵物過敏問題').setChecked(true);
+    await page.getByRole('button', { name: '儲存環境檔案', exact: true }).click();
+    await expect(page.getByText('環境檔案已儲存')).toBeVisible();
+
+    await page.reload();
+    await page.getByRole('button', { name: '手動修改配對檔案' }).click();
+    await page.getByRole('button', { name: '養寵物經驗', exact: true }).click();
+    await expect(experienceSelect).toHaveValue('experienced');
+    await expect(page.getByLabel('我有寵物訓練經驗')).toBeChecked();
+    await page.getByRole('button', { name: '家庭環境', exact: true }).click();
+    await expect(page.getByLabel('家中有小孩')).toBeChecked();
+    await expect(page.getByLabel('4-6 歲')).toBeChecked();
+    await expect(page.getByLabel('家中有其他寵物')).not.toBeChecked();
+    await expect(page.getByLabel('有寵物過敏問題')).toBeChecked();
+
+    // 還原成不影響其他測試的狀態（過敏會在 Top 3 篩掉貓）
+    await page.getByLabel('有寵物過敏問題').setChecked(false);
+    await page.getByRole('button', { name: '儲存環境檔案', exact: true }).click();
+    await expect(page.getByText('環境檔案已儲存')).toBeVisible();
+  });
+
   test('從配對檔案分頁前往配對小遊戲', async ({ page }) => {
     await loginTo(page, '/profile?tab=matching');
 

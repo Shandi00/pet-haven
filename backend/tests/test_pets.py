@@ -196,3 +196,30 @@ def test_non_finite_numbers_are_rejected_not_500(api):
     for value in ("nan", "inf", "-inf"):
         r = api.get("/api/pets", params={"page": value})
         assert r.status_code == 400, value
+
+
+def test_t08_pet_matching_fields_round_trip(api, make_user):
+    # T08：動物的體型、個性標籤、活動量、相處對象，照建檔表單（multipart）的送法建立後讀得回來，編輯後也會更新
+    _, h = make_user("shelter")
+    r = api.post("/api/pets", data=form_fields(**{
+        "size": "large", "personality[activityLevel]": "high", "personalityTraits": '["energetic","loyal"]',
+        "personality[goodWith][children]": "false", "personality[goodWith][otherPets]": "true",
+        "personality[goodWith][strangers]": "true",
+    }), files=[("photos", ("a.png", io.BytesIO(PNG), "image/png"))], headers=h)
+    assert r.status_code == 201, r.text
+    pet_id = r.json()["pet"]["_id"]
+    pet = api.get(f"/api/pets/{pet_id}").json()["pet"]
+    assert pet["size"] == "large"
+    assert pet["personality"]["activityLevel"] == "high"
+    assert pet["personality"]["traits"] == ["energetic", "loyal"]
+    assert pet["personality"]["goodWith"] == {"children": False, "otherPets": True, "strangers": True}
+
+    r = api.put(f"/api/pets/{pet_id}", data={
+        "size": "small", "personality[activityLevel]": "low", "personalityTraits": '["calm"]',
+        "personality[goodWith][children]": "true"}, headers=h)
+    assert r.status_code == 200, r.text
+    pet = api.get(f"/api/pets/{pet_id}").json()["pet"]
+    assert pet["size"] == "small" and pet["personality"]["activityLevel"] == "low"
+    assert pet["personality"]["traits"] == ["calm"]
+    assert pet["personality"]["goodWith"]["children"] is True
+    assert pet["personality"]["goodWith"]["otherPets"] is True  # 沒送的欄位不變

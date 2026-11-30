@@ -121,3 +121,46 @@ def test_game_profile_validation(api, make_user, bad):
 
 def test_game_profile_requires_login(client):
     assert client.put("/api/matching/profile/game", json=GAME).status_code == 401
+
+
+def test_t08_three_profiles_round_trip_and_affect_top3(api, make_user, make_pet):
+    # T08：認養者三份配對檔案的每個欄位都能寫入、讀回，並且真的影響 Top 3 的硬條件
+    owner, _ = make_user("shelter")
+    no_kids = make_pet(owner, name="不適合小孩", personality={"activityLevel": "high", "traits": ["energetic"],
+                                                          "goodWith": {"children": False}})
+    make_pet(owner, name="親人", personality={"activityLevel": "high", "traits": ["friendly"],
+                                            "goodWith": {"children": True}})
+    _, h = make_user()
+
+    def top3_names():
+        return [i["pet"]["name"] for i in api.get("/api/matching/top3", headers=h).json()["data"]["items"]]
+
+    assert "不適合小孩" in top3_names()  # 還沒填環境檔案，不篩
+
+    lifestyle = {"activityLevel": "high", "availableTime": "extensive", "housingType": "house-with-yard"}
+    experience = {"petOwnershipExperience": "experienced", "previousPets": [{"species": "dog", "yearsOwned": 5}],
+                  "trainingExperience": True}
+    environment = {"hasChildren": True, "childrenAges": ["4-6"], "hasOtherPets": False, "otherPets": [],
+                   "noiseSensitive": True, "hasAllergies": False}
+    for path, body in (("lifestyle", lifestyle), ("experience", experience), ("environment", environment)):
+        r = api.put(f"/api/matching/profile/{path}", json=body, headers=h)
+        assert r.status_code == 200, (path, r.text)
+
+    def without_ids(value):
+        # 陣列裡的子文件會自動加上 _id／id（同 Mongoose），比對時忽略
+        if isinstance(value, list):
+            return [{k: v for k, v in i.items() if k not in ("_id", "id")} if isinstance(i, dict) else i
+                    for i in value]
+        return value
+
+    prof = api.get("/api/matching/profile", headers=h).json()["data"]
+    for field, body in (("lifestyleProfile", lifestyle), ("experienceProfile", experience),
+                        ("environmentProfile", environment)):
+        saved = {k: without_ids(prof[field].get(k)) for k in body}
+        assert saved == body, field
+
+    # 有小孩 → 不適合小孩的動物被篩掉；改成沒有小孩 → 又會出現
+    assert top3_names() == ["親人"]
+    api.put("/api/matching/profile/environment", json={**environment, "hasChildren": False, "childrenAges": []},
+            headers=h)
+    assert "不適合小孩" in top3_names()
