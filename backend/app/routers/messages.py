@@ -20,6 +20,9 @@ from app.core.params import limit_param
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/messages", tags=["Messages"])
+# 收件人還沒讀的狀態。新訊息存成 sent，程式沒有地方會改成 delivered；舊版只把 delivered 算未讀，
+# 未讀數因此永遠是 0（T07 問題 C）。兩種都算未讀，讀過才改成 read。
+UNREAD = ["sent", "delivered"]
 
 OID = r"^[0-9a-fA-F]{24}$"
 OID_MSG = {"string.pattern.base": "無效的 ID 格式"}
@@ -66,7 +69,7 @@ async def conversations(user: dict = Depends(current_user)):
                     "conversationId": {"$exists": True, "$nin": [None, ""]}}},
         {"$sort": {"createdAt": -1}},
         {"$group": {"_id": "$conversationId", "lastMessage": {"$first": "$$ROOT"}, "unreadCount": {"$sum": {
-            "$cond": [{"$and": [{"$eq": ["$receiver", uid]}, {"$eq": ["$status", "delivered"]}]}, 1, 0]}}}},
+            "$cond": [{"$and": [{"$eq": ["$receiver", uid]}, {"$in": ["$status", UNREAD]}]}, 1, 0]}}}},
         {"$lookup": {"from": "users", "localField": "lastMessage.sender", "foreignField": "_id", "as": "senderInfo"}},
         {"$lookup": {"from": "users", "localField": "lastMessage.receiver", "foreignField": "_id",
                      "as": "receiverInfo"}},
@@ -92,7 +95,7 @@ async def conversations(user: dict = Depends(current_user)):
 
 @router.get("/unread-count", summary="未讀訊息數")
 async def unread_count(user: dict = Depends(current_user)):
-    count = await get_db().messages.count_documents({"receiver": user["_id"], "status": "delivered"})
+    count = await get_db().messages.count_documents({"receiver": user["_id"], "status": {"$in": UNREAD}})
     return {"success": True, "data": {"unreadCount": count}}
 
 
@@ -120,8 +123,9 @@ async def conversation(user_id: str, request: Request, user: dict = Depends(curr
         .limit(limit).to_list(None)
     await _populate(docs)
     await populate(docs, "replyTo", "messages", "content sender createdAt")
-    await get_db().messages.update_many({"conversationId": conv, "receiver": user["_id"], "status": "delivered"},
-                                        {"$set": {"status": "read", "readAt": datetime.now(timezone.utc)}})
+    await get_db().messages.update_many(
+        {"conversationId": conv, "receiver": user["_id"], "status": {"$in": UNREAD}},
+        {"$set": {"status": "read", "readAt": datetime.now(timezone.utc)}})
     return {"success": True, "data": {
         "messages": [message_json(d) for d in reversed(docs)], "otherUser": to_json(other),
         "pagination": {"page": page, "limit": limit, "hasMore": len(docs) == limit}}}
@@ -215,7 +219,7 @@ async def read_message(message_id: str, user: dict = Depends(current_user)):
     msg = await _find_message(message_id)
     if not same_id(msg.get("receiver"), user["_id"]):
         raise HTTPException(403, "沒有權限標記此訊息")
-    if msg.get("status") == "delivered":
+    if msg.get("status") in UNREAD:
         await get_db().messages.update_one({"_id": msg["_id"]}, {"$set": {
             "status": "read", "readAt": datetime.now(timezone.utc)}})
     return {"success": True, "message": "訊息已標記為已讀"}
@@ -226,6 +230,6 @@ async def read_all(user_id: str, user: dict = Depends(current_user)):
     other = await _other_user(user_id, {"_id": 1})
     result = await get_db().messages.update_many(
         {"conversationId": conversation_id(user["_id"], other["_id"]), "receiver": user["_id"],
-         "status": "delivered"},
+         "status": {"$in": UNREAD}},
         {"$set": {"status": "read", "readAt": datetime.now(timezone.utc)}})
     return {"success": True, "message": "對話已標記為已讀", "data": {"modifiedCount": result.modified_count}}
