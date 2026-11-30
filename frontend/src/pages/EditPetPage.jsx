@@ -6,6 +6,7 @@ import { ArrowLeft, Upload, X } from 'lucide-react';
 import {
   appendGoodWith, GOOD_WITH_FIELDS, GOOD_WITH_STATE, GOOD_WITH_VALUE, PHOTO_ACCEPT, PHOTO_HINT, PHOTO_MAX_COUNT, pickPhotos,
 } from '../utils/petFormData';
+import PetTraitPicker from '../components/PetTraitPicker';
 
 const EditPetPage = () => {
   const navigate = useNavigate();
@@ -510,6 +511,12 @@ const EditPetPage = () => {
               <option value="high">高 - 精力充沛</option>
             </select>
           </div>
+
+          {/* 個性標籤（T09）：原本只能保留舊值、不能修改 */}
+          <PetTraitPicker
+            value={formData.personality.traits || []}
+            onChange={(traits) => handleChange('personality', { ...formData.personality, traits })}
+          />
 
           {/* 相處（T09）：Top 3 推薦的硬條件會用到；不確定存成 null */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

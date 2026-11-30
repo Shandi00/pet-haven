@@ -118,6 +118,9 @@ test.describe.serial('認養流程：申請 → 審核通過 → 完成 → 認�
     expect(resp.status(), await resp.text()).toBe(201);
     adoptionId = (await resp.json()).data.adoption._id;
     await expect(adopter.getByText('認養申請已提交').first()).toBeVisible();
+    // 送出後導到「我的申請」，看得到剛送出的申請（T07 問題 A：原本導到不存在的個人中心分頁）
+    await expect(adopter).toHaveURL(/\/my-applications$/);
+    await expect(adopter.getByText(pet.name, { exact: true }).first()).toBeVisible();
 
     // 2. 收容所在 /my-pets-applications 找到這筆申請並按「通過」（UI）
     const shelterCtx = await browser.newContext();

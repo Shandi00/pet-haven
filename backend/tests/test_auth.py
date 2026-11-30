@@ -41,7 +41,8 @@ def test_register_duplicate_and_validation(api):
 def test_login_wrong_password_and_inactive(api, make_user):
     user, _ = make_user()
     r = api.post("/api/auth/login", json={"email": user["email"], "password": "wrong"})
-    assert r.status_code == 401 and r.json() == {"error": "Invalid email or password"}
+    # T07 問題 B：訊息直接顯示在登入頁，改成中文；格式維持舊版的 { error }
+    assert r.status_code == 401 and r.json() == {"error": "Email 或密碼錯誤"}
     inactive, _ = make_user(isActive=False)
     r = api.post("/api/auth/login", json={"email": inactive["email"], "password": TEST_PASSWORD})
     assert r.status_code == 401

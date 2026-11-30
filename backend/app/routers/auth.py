@@ -149,7 +149,8 @@ async def login(request: Request, body: dict | None = None):
     if not user or not user.get("isActive", True) or not verify_password(data["password"], user.get("password")):
         auth_limiter.fail(request)
         audit("login_failed", user=user["_id"] if user else "unknown")
-        raise _err(401, "Invalid email or password")
+        # 登入頁直接顯示這句（T07 問題 B）；不說是 Email 還是密碼錯，避免被用來查帳號是否存在
+        raise _err(401, "Email 或密碼錯誤")
     user = await _touch_login(user["_id"])
     audit("login_success", user=user["_id"])
     return {"message": "Login successful", "token": create_token(user["_id"], user.get("role", "user")),

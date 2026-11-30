@@ -6,6 +6,7 @@ import { ArrowLeft, Upload, X } from 'lucide-react';
 import {
   appendGoodWith, GOOD_WITH_FIELDS, GOOD_WITH_STATE, GOOD_WITH_VALUE, PHOTO_ACCEPT, PHOTO_HINT, PHOTO_MAX_COUNT, pickPhotos,
 } from '../utils/petFormData';
+import PetTraitPicker from '../components/PetTraitPicker';
 
 const CreatePetPage = () => {
   const navigate = useNavigate();
@@ -294,6 +295,12 @@ const CreatePetPage = () => {
               </label>
             </div>
           </div>
+
+          {/* 個性標籤（T09）：送出時以 personalityTraits 帶給後端 */}
+          <PetTraitPicker
+            value={formData.personality.traits}
+            onChange={(traits) => setFormData({...formData, personality: {...formData.personality, traits}})}
+          />
 
           {/* 相處（T09）：Top 3 推薦會用到；不確定就不送出，後端存成 null */}
           <div className="grid grid-cols-2 gap-4">

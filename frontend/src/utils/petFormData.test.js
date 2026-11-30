@@ -1,4 +1,4 @@
-import { appendGoodWith, pickPhotos } from './petFormData';
+import { appendGoodWith, pickPhotos, speciesLabel } from './petFormData';
 
 const file = (name, type, mb) => {
   const f = new File(['x'], name, { type });
@@ -50,4 +50,11 @@ test('舊資料沒有 goodWith 也不會出錯', () => {
   appendGoodWith(fd, undefined, { clearUnknown: true });
 
   expect(fd.get('personality[goodWith][children]')).toBe('');
+});
+
+test('物種代碼轉中文，不認得的原樣顯示（T07 問題 D）', () => {
+  expect(speciesLabel('dog')).toBe('狗');
+  expect(speciesLabel('guinea-pig')).toBe('天竺鼠');
+  expect(speciesLabel('dragon')).toBe('dragon');
+  expect(speciesLabel(undefined)).toBe('');
 });

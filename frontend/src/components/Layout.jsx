@@ -87,8 +87,8 @@ const Layout = ({ children }) => {
                 </span>
               </Link>
 
-              {/* 桌面版導航：五個連結在平板寬度放不下，lg 以上才顯示 */}
-              <div className="hidden lg:ml-8 lg:flex lg:space-x-6">
+              {/* 桌面版導航：六個連結加上鈴鐺與使用者名稱，1024～1280px 會和右側重疊（T07 問題 E），xl 以上才顯示 */}
+              <div className="hidden xl:ml-8 xl:flex xl:space-x-6">
                 {navigation.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -184,7 +184,7 @@ const Layout = ({ children }) => {
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 aria-label={isMobileMenuOpen ? '關閉選單' : '開啟選單'}
                 aria-expanded={isMobileMenuOpen}
-                className="lg:hidden p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="xl:hidden p-2 rounded-md text-gray-600 hover:text-gray-900 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
                 {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
               </button>
@@ -194,7 +194,7 @@ const Layout = ({ children }) => {
 
         {/* 手機版導航選單 */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden">
+          <div className="xl:hidden">
             <div className="pt-2 pb-3 space-y-1 bg-white border-t border-gray-200">
               {navigation.map((item) => {
                 const Icon = item.icon;

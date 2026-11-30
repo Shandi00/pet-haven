@@ -65,3 +65,10 @@ describe('MyApplicationsPage 取消申請', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 });
+
+describe('MyApplicationsPage 顯示文字', () => {
+  test('物種顯示中文（T07 問題 D）', async () => {
+    renderPage([{ _id: 'a1', status: 'pending', pet: { _id: 'p1', name: '球球', species: 'dog', breed: '巴哥' } }]);
+    expect(await screen.findByText('狗 · 巴哥')).toBeInTheDocument();
+  });
+});
