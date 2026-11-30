@@ -134,6 +134,23 @@ test.describe.serial('越權驗收（T18）', () => {
     expect(await adoptionStatus()).toBe('pending');
   });
 
+  test('管理員例外：可以看全部申請與統計，也可以處理別人動物的申請', async () => {
+    // 管理員帳密只從環境變數讀取（用 backend/scripts/create_admin 建立），沒設定就略過
+    const { E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD } = process.env;
+    test.skip(!E2E_ADMIN_EMAIL || !E2E_ADMIN_PASSWORD, '未設定 E2E_ADMIN_EMAIL／E2E_ADMIN_PASSWORD');
+    const admin = await login({ email: E2E_ADMIN_EMAIL, password: E2E_ADMIN_PASSWORD });
+    expect(admin.user.role).toBe('admin');
+    tokens.admin = admin.token;
+
+    const all = await api.get('adoptions/admin/all', auth('admin'));
+    expect(all.status()).toBe(200);
+    expect((await api.get('adoptions/admin/stats', auth('admin'))).status()).toBe(200);
+    // 不是動物擁有者，但管理員可以處理；用不改狀態的審核備註驗證
+    const note = await api.post(`adoptions/${adoptionId}/notes`, { ...auth('admin'), data: { note: 'E2E 管理員備註' } });
+    expect(note.status(), await note.text()).toBe(200);
+    expect(await adoptionStatus()).toBe('pending');
+  });
+
   test('「收到的認養申請」只列出自己動物的申請', async ({ browser }) => {
     const ownerCtx = await browser.newContext();
     const owner = await ownerCtx.newPage();
