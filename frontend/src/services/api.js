@@ -50,14 +50,19 @@ api.interceptors.response.use(
         '/stats',
         '/notifications'
       ];
-      const shouldNotAutoLogout = noAutoLogoutEndpoints.some(endpoint => 
+      const shouldNotAutoLogout = noAutoLogoutEndpoints.some(endpoint =>
+        error.config?.url?.includes(endpoint)
+      );
+      // 登入、註冊、Google 登入回 401 是帳密或資料錯誤，不是登入過期；
+      // 錯誤訊息由呼叫端（services/auth.jsx）顯示（T07 問題 B）
+      const isAuthAttempt = ['/auth/login', '/auth/register', '/auth/google'].some(endpoint =>
         error.config?.url?.includes(endpoint)
       );
       
       switch (status) {
         case 401:
           // 只有在非豁免端點且尚未顯示過提示時才執行登出
-          if (!shouldNotAutoLogout && !hasShownLoginExpiredToast) {
+          if (!shouldNotAutoLogout && !isAuthAttempt && !hasShownLoginExpiredToast) {
             hasShownLoginExpiredToast = true;
             localStorage.removeItem('token');
             localStorage.removeItem('user');
