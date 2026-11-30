@@ -29,13 +29,15 @@ test.describe('Top 3 推薦與 AI 小幫手（假資料模式）', () => {
 
     const first = await cardHeadings(page).first().innerText();
     await page.getByRole('button', { name: `${first} 不適合` }).click();
-    await expect(page.getByText(`已避開：${first}`)).toBeVisible();
+    // 提示（role=status）也會出現同一句話，只檢查頁面上的「已避開」清單
+    await expect(page.getByRole('main').getByText(`已避開：${first}`)).toBeVisible();
     await expect(page.getByRole('heading', { name: first, exact: true })).toHaveCount(0);
 
-    // 一直按「不適合」直到沒有卡片
-    while (await cardHeadings(page).count()) {
-      const name = await cardHeadings(page).first().innerText();
-      await page.getByRole('button', { name: `${name} 不適合` }).click();
+    // 一直按「不適合」直到沒有卡片；全部避開後 EmptyState 的標題也是 h3，所以用按鈕判斷還有沒有卡片
+    const dislikeButtons = page.getByRole('button', { name: / 不適合$/ });
+    while (await dislikeButtons.count()) {
+      const name = (await dislikeButtons.first().getAttribute('aria-label')).replace(/ 不適合$/, '');
+      await dislikeButtons.first().click();
       await expect(page.getByRole('heading', { name, exact: true })).toHaveCount(0);
     }
     await expect(page.getByText('目前沒有符合條件的毛孩')).toBeVisible();
