@@ -114,3 +114,25 @@ def test_seed_resets_existing_password_when_env_set(api, monkeypatch):
     for email in FIXTURE_EMAILS - {"shelter@example.com"}:
         assert _login_as(api, email, "DemoOnly9x").status_code == 200, email
         assert _login_as(api, email).status_code == 401, email
+
+
+def test_reseed_resets_fixture_profiles(api, sync_db):
+    # 固定測資要固定：測試或手動操作改過 adopter.full／adopter.empty 的配對檔案、遊戲結果、回饋，
+    # 重跑 seed 要還原，否則 Top 3 的硬條件測試會跟著變（Ponytail 自我檢查發現）
+    api.portal.call(seed.seed)
+    sync_db.users.update_one({"email": "adopter.full@example.com"}, {"$set": {
+        "environmentProfile.hasChildren": False, "lifestyleProfile.activityLevel": "low",
+        "gameProfile": {"petType": {"code": "x"}}, "matchFeedback": [{"verdict": "dislike"}]}})
+    sync_db.users.update_one({"email": "adopter.empty@example.com"}, {"$set": {
+        "environmentProfile.hasChildren": True, "gameProfile": {"petType": {"code": "x"}}}})
+    shelter_before = sync_db.users.find_one({"email": "shelter@example.com"})
+
+    api.portal.call(seed.seed)
+    full = sync_db.users.find_one({"email": "adopter.full@example.com"})
+    assert full["environmentProfile"]["hasChildren"] is True
+    assert full["lifestyleProfile"]["activityLevel"] == "high"
+    assert full["gameProfile"] is None and full["matchFeedback"] == []
+    empty = sync_db.users.find_one({"email": "adopter.empty@example.com"})
+    assert "hasChildren" not in empty["environmentProfile"] and empty["gameProfile"] is None
+    # 收容所帳號（展示用）不重設，只有測試帳號會
+    assert sync_db.users.find_one({"email": "shelter@example.com"})["_id"] == shelter_before["_id"]

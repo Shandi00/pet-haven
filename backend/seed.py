@@ -56,23 +56,30 @@ FIXTURE_PET_NO_CHILDREN = "阿虎"     # 不適合小孩
 FIXTURE_PET_NO_OTHER_PETS = "毛毛"   # 不適合其他寵物
 
 
-async def ensure_account(spec: dict, custom_password: str) -> dict:
-    """帳號不存在就建立；已存在且有設定 SEED_SHELTER_PASSWORD 時換成指定密碼。回傳使用者文件。"""
+# 測試帳號每次 seed 都還原的欄位：測試或手動操作改過配對檔案、遊戲結果、回饋，固定測資就不固定了
+RESET_FIELDS = ("lifestyleProfile", "experienceProfile", "environmentProfile", "gameProfile", "matchFeedback")
+
+
+async def ensure_account(spec: dict, custom_password: str, reset: bool = False) -> dict:
+    """帳號不存在就建立；已存在且有設定 SEED_SHELTER_PASSWORD 時換成指定密碼。
+    reset=True（T08 測試帳號）時，已存在的帳號也把 RESET_FIELDS 還原成固定值。回傳使用者文件。"""
     db = get_db()
     spec = dict(spec)
     profiles = spec.pop("profiles", {})
-    user = await db.users.find_one({"email": spec["email"]})
-    if user:
-        if custom_password:
-            # 資料庫可能先前用預設密碼 seed 過，有設定時一律換成指定的密碼，同時讓舊 token 失效
-            await db.users.update_one({"_id": user["_id"]}, {"$set": {
-                "password": hash_password(custom_password), "passwordChangedAt": datetime.now(timezone.utc)}})
-        return user
-    user = new_user_doc(**spec, password=hash_password(shelter_password()))
+    fresh = new_user_doc(**spec, password=hash_password(shelter_password()))
     for key, fields in profiles.items():
-        user[key].update(fields)
-    user["_id"] = (await db.users.insert_one(user)).inserted_id
-    print(f" 帳號已建立：{spec['email']}")
+        fresh[key].update(fields)
+    user = await db.users.find_one({"email": spec["email"]})
+    if not user:
+        fresh["_id"] = (await db.users.insert_one(fresh)).inserted_id
+        print(f" 帳號已建立：{spec['email']}")
+        return fresh
+    updates = {k: fresh[k] for k in RESET_FIELDS} if reset else {}
+    if custom_password:
+        # 資料庫可能先前用預設密碼 seed 過，有設定時一律換成指定的密碼，同時讓舊 token 失效
+        updates.update(password=hash_password(custom_password), passwordChangedAt=datetime.now(timezone.utc))
+    if updates:
+        await db.users.update_one({"_id": user["_id"]}, {"$set": updates})
     return user
 
 
@@ -136,7 +143,7 @@ async def seed(clear: bool = False) -> dict:
     custom = get_settings().seed_shelter_password.get_secret_value()
     shelter = await ensure_account(SHELTER, custom)
     for spec in FIXTURE_USERS:
-        await ensure_account(spec, custom)
+        await ensure_account(spec, custom, reset=True)
     if custom:
         print(" 已依 SEED_SHELTER_PASSWORD 更新測試帳號密碼")
     if clear:
