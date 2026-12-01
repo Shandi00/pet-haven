@@ -1,3 +1,6 @@
+PLAYED = {"answers": [], "petType": {"code": "balanced-buddy", "label": "隨和陪伴型"}}
+
+
 def test_top3_requires_login(api):
     assert api.get("/api/matching/top3").status_code == 401
     assert api.post("/api/matching/feedback", json={}).status_code == 401
@@ -6,7 +9,7 @@ def test_top3_requires_login(api):
 
 def test_top3_filters_ranks_and_handles_few_pets(api, make_user, make_pet):
     owner, _ = make_user("shelter")
-    _, h = make_user(environmentProfile={"hasChildren": True})
+    _, h = make_user(environmentProfile={"hasChildren": True}, gameProfile=PLAYED)
     assert api.get("/api/matching/top3", headers=h).json()["data"]["items"] == []
     make_pet(owner, name="怕小孩", personality={"activityLevel": "high", "goodWith": {"children": False}})
     make_pet(owner, name="已認養", adoptionStatus="adopted")
@@ -76,3 +79,24 @@ def test_top3_and_feedback_are_rate_limited(api, make_user, make_pet, monkeypatc
     r = api.get("/api/matching/top3", headers=h)
     assert r.status_code == 429 and r.json()["message"] == "呼叫太頻繁，請稍後再試"
     assert api.post("/api/matching/feedback", json={"petId": pid, "verdict": "like"}, headers=h).status_code == 429
+
+
+def test_top3_without_game_has_no_reason_and_skips_llm(api, make_user, make_pet, monkeypatch):
+    # 沒玩過配對遊戲（2026-12-01）：只做硬條件篩選，不產生推薦理由、不呼叫 Gemini；
+    # 否則畫面會出現「依你的配對檔案」的理由，或從預設的「沒養過」推出「您的經驗適合」
+    from app.services import top3
+
+    async def boom(*_a, **_k):
+        raise AssertionError("沒玩過遊戲不該產生理由")
+
+    monkeypatch.setattr(top3, "explain", boom)
+    owner, _ = make_user("shelter")
+    make_pet(owner, name="怕小孩", personality={"activityLevel": "high", "goodWith": {"children": False}})
+    make_pet(owner, name="可以")
+    _, h = make_user(environmentProfile={"hasChildren": True})
+    items = api.get("/api/matching/top3", headers=h).json()["data"]["items"]
+    assert [i["pet"]["name"] for i in items] == ["可以"]  # 硬條件照樣套用
+    assert items[0]["reason"] is None and isinstance(items[0]["score"], int)
+    pet_id = items[0]["pet"]["_id"]
+    data = api.post("/api/matching/feedback", json={"petId": pet_id, "verdict": "dislike"}, headers=h).json()["data"]
+    assert data["items"] == [] and data["avoided"][0]["name"] == "可以"

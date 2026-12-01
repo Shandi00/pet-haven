@@ -54,6 +54,7 @@ const MatchGamePage = () => {
   const [pending, setPending] = useState(null); // 剛選的選項，換題前顯示打勾與回應
   const [errorMessage, setErrorMessage] = useState('');
   const [petType, setPetType] = useState(null);
+  const [lastType, setLastType] = useState(null); // 玩過的人直接進遊戲頁時，開場顯示上次的毛孩類型與「再玩一次」
   const timerRef = useRef(null);
 
   useEffect(() => () => clearTimeout(timerRef.current), []);
@@ -79,7 +80,13 @@ const MatchGamePage = () => {
   };
 
   useEffect(() => {
-    if (location.state?.start) start();
+    if (location.state?.start) {
+      start();
+      return;
+    }
+    matchingAPI.getProfile()
+      .then((r) => setLastType(r.data?.data?.gameProfile?.petType?.label || null))
+      .catch(() => {}); // 讀不到就當沒玩過，開場照舊
     // 只在進頁面時開始一次
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -149,6 +156,9 @@ const MatchGamePage = () => {
               <p className="mt-1 text-gray-700">
                 回答幾個生活小問題，大約 1 分鐘，就知道你適合哪一型的毛孩。
               </p>
+              {lastType && (
+                <p className="mt-2 font-medium text-primary-700">你上次是「{lastType}」，可以再玩一次看看結果會不會變。</p>
+              )}
             </GameMascot>
             <p className="mt-8 text-sm font-medium text-gray-700">你會是這三型的哪一型？</p>
             <ul className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -167,7 +177,7 @@ const MatchGamePage = () => {
             <p className="mt-8 text-sm text-gray-600">答案會更新你的配對檔案，推薦的毛孩也會跟著改變。</p>
             <Button size="lg" onClick={start} className="mt-4 inline-flex w-full items-center justify-center gap-2 sm:w-auto">
               <PawPrint className="h-5 w-5" aria-hidden="true" />
-              開始遊戲
+              {lastType ? '再玩一次' : '開始遊戲'}
             </Button>
           </Card>
         )}

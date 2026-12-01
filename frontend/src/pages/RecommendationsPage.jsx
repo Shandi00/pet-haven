@@ -125,9 +125,9 @@ const RecommendationsPage = () => {
             )}
           </div>
           {played && (
-            <Button variant="outline" onClick={() => navigate('/match-game')} className="inline-flex items-center gap-2 self-start">
+            <Button variant="outline" onClick={() => navigate('/match-game', { state: { start: true } })} className="inline-flex items-center gap-2 self-start">
               <Gamepad2 className="w-4 h-4" aria-hidden="true" />
-              玩配對遊戲讓推薦更準
+              再玩一次配對遊戲
             </Button>
           )}
         </div>

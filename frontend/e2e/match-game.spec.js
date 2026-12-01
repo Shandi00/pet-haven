@@ -16,8 +16,8 @@ test.describe('配對小遊戲', () => {
     await page.locator('button[type="submit"]').filter({ hasText: '登入' }).click();
     await page.waitForURL('**/match-game', { timeout: 20000 });
 
-    // 直接進遊戲頁會先看到開場
-    await page.getByRole('button', { name: '開始遊戲' }).click();
+    // 直接進遊戲頁會先看到開場；這個測試帳號玩過的話按鈕是「再玩一次」
+    await page.getByRole('button', { name: /^(開始遊戲|再玩一次)$/ }).click();
     // 選完會先顯示打勾與小狗的回應，約 1 秒後才換題；偏好沒填時前面會多幾題補問（選「都可以」）
     await answerGame(page, 0);
 

@@ -54,3 +54,13 @@ test('disabled 為 true 時，「不適合」與「適合」按鈕都停用', ()
   expect(screen.getByRole('button', { name: '小黑 不適合' })).toBeDisabled();
   expect(screen.getByRole('button', { name: '小黑 適合' })).toBeDisabled();
 });
+
+test('reason 是 null（沒玩過配對遊戲）時不顯示理由、AI 標示與規則提示，只留基本資料與按鈕', () => {
+  render(<Top3Card item={{ ...item(), reason: null }} showScore={false} onLike={vi.fn()} onDislike={vi.fn()} />);
+  expect(screen.getByRole('heading', { name: '小黑' })).toBeInTheDocument();
+  expect(screen.getByText(/米克斯/)).toBeInTheDocument();
+  expect(screen.queryByText(/AI 依你的配對檔案/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/目前使用規則推薦/)).not.toBeInTheDocument();
+  expect(screen.queryByRole('list', { name: '推薦原因' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '小黑 不適合' })).toBeInTheDocument();
+});
