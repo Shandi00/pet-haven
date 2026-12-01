@@ -21,3 +21,14 @@ def test_render_markdown_lists_three_methods_and_blank_annotation():
 def test_empty_persona_has_no_profiles():
     md = render_markdown([{"persona": PERSONAS[2], "popular": [], "top3": []}], datetime.now(timezone.utc))
     assert "沒有填寫任何配對檔案" in md
+
+
+def test_personas_with_profiles_have_eight_game_answers_and_missing_reason_renders():
+    # Top 3 只對玩過遊戲的人產生理由（2026-12-01）：有檔案的測試帳號要記錄遊戲結果，沒玩過的顯示「不產生理由」
+    from scripts.compare_recommendations import PERSONAS, _reason_text
+    for p in PERSONAS:
+        if "lifestyle" in p:
+            assert len(p["game"][0]) == 8 and p["game"][1]["label"]
+        else:
+            assert "game" not in p
+    assert "不產生理由" in _reason_text(None)

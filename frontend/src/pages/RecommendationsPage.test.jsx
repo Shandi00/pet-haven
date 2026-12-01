@@ -39,12 +39,13 @@ beforeEach(() => {
 
 test('沒玩過配對遊戲時直接顯示推薦，不顯示分數與名次，最上面提示去玩遊戲', async () => {
   aiService.getProfile.mockResolvedValue(profile(null));
-  aiService.getTop3.mockResolvedValue(top3([item('a', '小黑')]));
+  // 後端對沒玩過的人不產生理由（reason: null）
+  aiService.getTop3.mockResolvedValue(top3([{ ...item('a', '小黑'), reason: null }]));
   renderPage();
 
   expect(await screen.findByRole('heading', { name: '小黑' })).toBeInTheDocument();
   expect(aiService.getTop3).toHaveBeenCalledTimes(1);
-  expect(screen.getByText('小黑的理由')).toBeInTheDocument();
+  expect(screen.queryByText(/AI 依你的配對檔案/)).not.toBeInTheDocument();
   // 沒玩遊戲：只依填過的資料排除不適合的，不顯示分數、等級與名次
   expect(screen.queryByText('很適合')).not.toBeInTheDocument();
   expect(screen.queryByText(/^80/)).not.toBeInTheDocument();

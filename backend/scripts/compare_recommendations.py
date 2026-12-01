@@ -29,6 +29,8 @@ PERSONAS = [
         "lifestyle": {"activityLevel": "low", "availableTime": "moderate", "housingType": "apartment"},
         "experience": {"petOwnershipExperience": "none", "trainingExperience": False},
         "environment": {"hasChildren": False, "hasOtherPets": False, "noiseSensitive": True, "hasAllergies": False},
+        # 與上面的檔案一致的遊戲答案（q1–q8）；Top 3 只對玩過遊戲的人產生理由（2026-12-01）
+        "game": ("BBCCBBAB", {"code": "couch-buddy", "label": "居家宅宅型"}),
     },
     {
         "key": "family_dog", "label": "B：有小孩的家庭、有經驗、想養狗",
@@ -38,6 +40,7 @@ PERSONAS = [
         "experience": {"petOwnershipExperience": "intermediate", "trainingExperience": True},
         "environment": {"hasChildren": True, "childrenAges": ["4-6"], "hasOtherPets": False,
                         "noiseSensitive": False, "hasAllergies": False},
+        "game": ("AAABABBB", {"code": "outdoor-buddy", "label": "戶外冒險型"}),
     },
     {"key": "empty", "label": "C：剛註冊、檔案都沒填（資料欄位缺漏）"},
 ]
@@ -62,6 +65,11 @@ def _setup(c: httpx.Client, base: str, h: dict, p: dict) -> None:
     for part in ("lifestyle", "experience", "environment"):
         if part in p:
             c.put(f"{base}/matching/profile/{part}", json=p[part], headers=h).raise_for_status()
+    if "game" in p:
+        letters, pet_type = p["game"]
+        answers = [{"questionId": f"q{i + 1}", "optionId": o} for i, o in enumerate(letters)]
+        c.put(f"{base}/matching/profile/game", json={"answers": answers, "petType": pet_type},
+              headers=h).raise_for_status()
     c.delete(f"{base}/matching/feedback", headers=h).raise_for_status()
 
 
@@ -85,7 +93,9 @@ def collect(base: str) -> list[dict]:
     return results
 
 
-def _reason_text(r: dict) -> str:
+def _reason_text(r: dict | None) -> str:
+    if not r:
+        return "（沒玩過配對遊戲，不產生理由）"
     parts = [r.get("summary") or ""]
     if r.get("highlights"):
         parts.append("優點：" + "、".join(r["highlights"]))
@@ -131,7 +141,7 @@ def render_markdown(results: list[dict], generated_at: datetime) -> str:
                   "|---|---|---|---|---|"]
         for top in res["top3"]:
             lines.append(f"| {top['pet']['name']} | {_reason_text(top['ruleReason'])} | "
-                         f"{_reason_text(top['reason'])} | {top['reason'].get('source')} |  |")
+                         f"{_reason_text(top['reason'])} | {(top['reason'] or {}).get('source', '—')} |  |")
         lines.append("")
     lines += ["## 限制", "",
               "- 只有 seed 的動物與 3 個測試帳號，樣本很小。",

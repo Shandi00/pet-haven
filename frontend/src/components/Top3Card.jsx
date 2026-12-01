@@ -60,6 +60,8 @@ const Top3Card = ({ item, rank, onLike, onDislike, disabled = false, showScore =
           <p className="mt-1 text-sm text-gray-600">{facts.join('・')}</p>
         </div>
 
+        {/* 沒玩過配對遊戲時後端不產生理由（reason 為 null），只顯示動物基本資料 */}
+        {reason && (
         <div className="space-y-2">
           <p className="text-gray-800">{reason.summary}</p>
           {reason.source === 'ai' ? (
@@ -71,8 +73,9 @@ const Top3Card = ({ item, rank, onLike, onDislike, disabled = false, showScore =
             <p className="text-xs text-gray-500">目前使用規則推薦（這次沒有用到 AI）</p>
           )}
         </div>
+        )}
 
-        {reason.highlights?.length > 0 && (
+        {reason?.highlights?.length > 0 && (
           <ul className="space-y-1" aria-label="推薦原因">
             {reason.highlights.map((h) => (
               <li key={h} className="flex items-start gap-2 text-sm text-gray-700">
@@ -83,7 +86,7 @@ const Top3Card = ({ item, rank, onLike, onDislike, disabled = false, showScore =
           </ul>
         )}
 
-        {reason.cautions?.length > 0 && (
+        {reason?.cautions?.length > 0 && (
           <div className="rounded-lg bg-yellow-50 p-3">
             <p className="text-sm font-medium text-yellow-800">注意事項</p>
             <ul className="mt-1 space-y-1">
@@ -137,12 +140,13 @@ Top3Card.propTypes = {
     }).isRequired,
     score: PropTypes.number.isRequired,
     matchLevel: PropTypes.string,
+    // 沒玩過配對遊戲時為 null
     reason: PropTypes.shape({
       summary: PropTypes.string.isRequired,
       highlights: PropTypes.arrayOf(PropTypes.string),
       cautions: PropTypes.arrayOf(PropTypes.string),
       source: PropTypes.oneOf(['ai', 'rule']).isRequired,
-    }).isRequired,
+    }),
   }).isRequired,
   rank: PropTypes.number,
   onLike: PropTypes.func.isRequired,

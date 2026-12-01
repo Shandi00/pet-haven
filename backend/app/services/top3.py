@@ -111,9 +111,13 @@ async def build_top3(user: dict) -> dict:
     candidates = await db.pets.find({"adoptionStatus": "available", "isActive": True}).to_list(None)
     candidates = [p for p in candidates if passes_hard_rules(p, user, set(disliked_ids))]
     top = rank(candidates, user, disliked_pets)
-    # 多留 0.5 秒：讓 llm 內層的期限先到，失敗才會記錄；外層只是保險
-    timeout = get_settings().llm_timeout_seconds + 0.5
-    reasons = await asyncio.gather(*(_explain_within(r["pet"], user, timeout) for r in top))
+    if user.get("gameProfile"):
+        # 多留 0.5 秒：讓 llm 內層的期限先到，失敗才會記錄；外層只是保險
+        timeout = get_settings().llm_timeout_seconds + 0.5
+        reasons = await asyncio.gather(*(_explain_within(r["pet"], user, timeout) for r in top))
+    else:
+        # 沒玩過配對遊戲：只做硬條件篩選，沒有可依據的配對檔案，不產生理由也不呼叫 Gemini（reason 為 null）
+        reasons = [None] * len(top)
     by_id = {p["_id"]: p for p in disliked_pets}
     return to_json({
         "items": [{"pet": pet_summary(r["pet"]), "score": r["score"], "matchLevel": r["matchLevel"], "reason": reason}

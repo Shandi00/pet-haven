@@ -31,7 +31,7 @@ test.describe('真實 Top 3 與 T08 固定測資', () => {
     await expect(page.getByText(/^\d+ 分$/)).toHaveCount(0);
   });
 
-  test('有小孩的帳號看到 3 隻推薦且附理由，不適合小孩的阿虎被篩掉', async ({ page }) => {
+  test('沒玩過遊戲但有小孩的帳號看到 3 隻推薦（沒有分數與理由），不適合小孩的阿虎被篩掉', async ({ page }) => {
     test.setTimeout(90000); // 第一次產生理由要等 Gemini，最多約 8 秒一隻
     await loginTo(page, FULL, '/recommendations');
     // 固定測資帳號沒玩過遊戲：直接顯示推薦（硬條件照樣套用），不顯示分數
@@ -42,7 +42,8 @@ test.describe('真實 Top 3 與 T08 固定測資', () => {
     expect(names).not.toContain(NO_CHILDREN_PET);
     expect(new Set(names).size).toBe(3);
 
-    // 每張卡片都有理由；AI 失敗時要標示是規則推薦
-    await expect(page.getByRole('list', { name: '推薦原因' })).toHaveCount(3);
+    // 沒玩過配對遊戲：不產生推薦理由（後端 reason 為 null），卡片只有基本資料
+    await expect(page.getByRole('list', { name: '推薦原因' })).toHaveCount(0);
+    await expect(page.getByText(/AI 依你的配對檔案|目前使用規則推薦/)).toHaveCount(0);
   });
 });
