@@ -1,4 +1,12 @@
-import { petTypes, tieBreakOrder } from '../data/matchGameQuestions';
+import { petTypes, preferenceQuestions, tieBreakOrder } from '../data/matchGameQuestions';
+
+// 偏好欄位不是非空陣列才補問；選「都可以」存成空陣列，下次玩會再問一次
+export const missingPreferenceQuestions = (recommendationProfile) =>
+  preferenceQuestions.filter((q) => !(recommendationProfile?.[q.field]?.length > 0));
+
+// { p1: 'A', ... } → { species: ['dog'], ... }，只包含 prefQuestions 裡的欄位
+export const computePreferences = (prefQuestions, answers) =>
+  Object.fromEntries(prefQuestions.map((q) => [q.field, q.options.find((o) => o.id === answers[q.id])?.value || []]));
 
 /**
  * 把小遊戲的答案轉成配對欄位與毛孩類型（T10）。

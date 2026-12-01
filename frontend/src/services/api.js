@@ -511,6 +511,8 @@ export const matchingAPI = {
 
   // 以下為本期新增，契約見 docs/api/新增API契約.md；後端完成前可用 aiMock.js
   saveGameResult: (data) => api.put('/matching/profile/game', data),
+  // 遊戲補問的偏好（物種、體型、年齡層、個性）；送完整的 recommendationProfile，後端整包取代
+  updatePreferences: (recommendationProfile) => api.put('/users/profile', { recommendationProfile }),
   getTop3: () => api.get('/matching/top3'),
   sendFeedback: (petId, verdict) => api.post('/matching/feedback', { petId, verdict }),
   resetFeedback: () => api.delete('/matching/feedback'),

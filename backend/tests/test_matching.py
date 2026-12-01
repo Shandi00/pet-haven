@@ -52,6 +52,22 @@ def test_normalized_compatibility_uses_only_filled_preferences():
     assert match["breakdown"]["compatibility"] == 75 and match["matchScore"] <= 100
 
 
+def test_normalized_lifestyle_uses_pet_activity_level():
+    # 動物沒有 careRequirements.exerciseNeeds（schema 從來沒有這欄），Top 3 改用 personality.activityLevel，
+    # 否則每隻動物的生活方式分數都一樣（2026-12-01 實測 Top 3 全部 71 分）
+    user = {"lifestyleProfile": {"activityLevel": "high"}}
+    pets = {lv: {"size": "medium", "personality": {"activityLevel": lv}} for lv in ("low", "moderate", "high")}
+    scores = {lv: calculate_match(p, user, normalized=True)["breakdown"]["lifestyle"] for lv, p in pets.items()}
+    # high-low 10、high-medium 30、high-high 40；時間沒填 15、住所沒填 15
+    assert scores == {"low": pytest.approx(40), "moderate": pytest.approx(60), "high": pytest.approx(70)}
+    # 舊版路徑不變（golden 依賴），活動量不影響分數
+    assert len({calculate_match(p, user)["breakdown"]["lifestyle"] for p in pets.values()}) == 1
+    # 有 careRequirements 時仍以它為準；動物沒填活動量時照舊給 20
+    cared = {"personality": {"activityLevel": "low"}, "careRequirements": {"exerciseNeeds": "high"}}
+    assert calculate_match(cared, user, normalized=True)["breakdown"]["lifestyle"] == pytest.approx(70)
+    assert calculate_match({"size": "medium"}, user, normalized=True)["breakdown"]["lifestyle"] == pytest.approx(50)
+
+
 def test_profile_endpoints_and_analysis(api, make_user, make_pet):
     owner, _ = make_user("shelter")
     user, h = make_user()

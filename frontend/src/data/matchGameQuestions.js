@@ -12,6 +12,56 @@ export const petTypes = [
 // 總分相同時，排在前面的類型優先
 export const tieBreakOrder = ['balanced-buddy', 'outdoor-buddy', 'couch-buddy'];
 
+// 偏好補問（2026-12-01，docs/superpowers/specs/2026-12-01-遊戲補問偏好-design.md）：
+// recommendationProfile 的欄位空著才插在 8 題前面問，答案寫進 recommendationProfile，不算毛孩類型、不送 /profile/game。
+// 物種是 Top 3 的硬條件，每題最後一個選項一定是「都可以」（空陣列，不限制）。
+export const preferenceQuestions = [
+  {
+    id: 'p1',
+    field: 'species',
+    question: '你想養狗還是貓？',
+    options: [
+      { id: 'A', label: '狗', value: ['dog'] },
+      { id: 'B', label: '貓', value: ['cat'] },
+      { id: 'C', label: '都可以', value: [] },
+    ],
+  },
+  {
+    id: 'p2',
+    field: 'sizes',
+    question: '你喜歡多大的毛孩？',
+    options: [
+      { id: 'A', label: '小型', value: ['small'] },
+      { id: 'B', label: '中型', value: ['medium'] },
+      { id: 'C', label: '大型', value: ['large', 'extra-large'] },
+      { id: 'D', label: '都可以', value: [] },
+    ],
+  },
+  {
+    id: 'p3',
+    field: 'ageCategories',
+    question: '你想要幾歲的毛孩？',
+    options: [
+      { id: 'A', label: '幼年', value: ['young'] },
+      { id: 'B', label: '成年', value: ['adult'] },
+      { id: 'C', label: '老年', value: ['senior'] },
+      { id: 'D', label: '都可以', value: [] },
+    ],
+  },
+  {
+    id: 'p4',
+    field: 'personality',
+    question: '你希望牠是什麼個性？',
+    options: [
+      { id: 'A', label: '親人', value: ['friendly'] },
+      { id: 'B', label: '安靜', value: ['calm'] },
+      { id: 'C', label: '愛玩', value: ['playful'] },
+      { id: 'D', label: '獨立', value: ['independent'] },
+      { id: 'E', label: '都可以', value: [] },
+    ],
+  },
+];
+
 export const questions = [
   {
     id: 'q1',
