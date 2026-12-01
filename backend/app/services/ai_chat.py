@@ -2,7 +2,8 @@
 
 醫療問題 → 規則拒答，不呼叫 LLM。
 關鍵字比對到條目 → 請 Gemini 只根據這幾則回答；比對不到 → 把整份知識庫交給 Gemini 依語意挑選
-（例如「甜食」對應條目裡的巧克力、木醣醇）。Gemini 沒有引用任何條目時回「不知道」，失敗時回備援訊息。
+（例如「甜食」對應條目裡的巧克力、木醣醇）。Gemini 沒有引用任何條目時回「不知道」；失敗時，關鍵字有比對到就回最相關條目的原文（source=rule），
+推薦類問題引導到推薦頁，其他才回備援訊息。
 """
 import json
 import re
@@ -10,6 +11,7 @@ import re
 from app.services import knowledge_base, llm
 
 REPLY_MAX = 500
+FALLBACK_MIN_SCORE = 0.6  # Gemini 失敗時直接回條目原文的最低比對分數（見 _llm_failed）
 # 契約 §0 的醫療關鍵字；命中就不呼叫 LLM。寧可多擋，不做醫療判斷
 MEDICAL = ("生病", "發燒", "嘔吐", "吐了", "拉肚子", "腹瀉", "咳嗽", "受傷", "流血", "藥", "疫苗副作用", "症狀",
            "診斷", "獸醫", "中毒", "抽搐", "骨折", "血便")
@@ -81,13 +83,25 @@ async def answer(message: str, history: list[dict]) -> dict:
     }, ensure_ascii=False)
     out = await llm.generate_json(SYSTEM_PROMPT, prompt)
     if not _valid(out):
-        return _result(FALLBACK_REPLY, message, "fallback")
+        return _llm_failed(message)
     # 只列出回答真的用到、而且確實是這次交給 Gemini 的條目；沒有引用任何條目就不採用 AI 的回答
     used = set(out["usedIds"])
     sources = [{"title": e["title"], "ref": e["id"]} for e in entries if e["id"] in used]
     if not sources:
         return _result(_unknown_reply(message), message, "rule")
     return _result(out["reply"].strip(), message, "ai", sources)
+
+
+def _llm_failed(message: str) -> dict:
+    """Gemini 失敗（503、逾時、格式錯）：關鍵字明確比對到就回那則條目的原文與來源，展示時不會只看到「暫時無法回答」。
+    沒有 Gemini 把關，門檻要比檢索的 MIN_SCORE 嚴：實測正確的條目都在 0.6 以上，「甜食」只有 0.33 且會配到無關條目。"""
+    top = knowledge_base.best_match(message, FALLBACK_MIN_SCORE)
+    if top:
+        reply = f"以下是「{top['title']}」的資料：{top['content']}"[:REPLY_MAX]
+        return _result(reply, message, "rule", [{"title": top["title"], "ref": top["id"]}])
+    if any(w in message for w in RECOMMEND_WORDS):
+        return _result(RECOMMEND_REPLY, message, "rule")
+    return _result(FALLBACK_REPLY, message, "fallback")
 
 
 def _unknown_reply(message: str) -> str:

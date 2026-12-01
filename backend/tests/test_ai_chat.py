@@ -63,14 +63,40 @@ def test_keyword_miss_and_llm_cites_nothing_says_unknown(monkeypatch):
     assert res["source"] == "rule" and res["sources"] == [] and "不知道" in res["reply"]
 
 
-@pytest.mark.parametrize("reply", [None, {}, {"reply": "", "usedIds": ["faq-cat-001"]},
-                                   {"reply": "答案", "usedIds": "faq-cat-001"}, {"reply": "字" * 501, "usedIds": []}])
-def test_llm_failure_or_bad_output_falls_back(monkeypatch, reply):
+BAD_LLM_OUTPUTS = [None, {}, {"reply": "", "usedIds": ["faq-cat-001"]},
+                   {"reply": "答案", "usedIds": "faq-cat-001"}, {"reply": "字" * 501, "usedIds": []}]
+
+
+@pytest.mark.parametrize("reply", BAD_LLM_OUTPUTS)
+def test_llm_failure_with_keyword_match_returns_top_entry(monkeypatch, reply):
+    # Gemini 503／逾時時，關鍵字有比對到就直接回最相關條目的原文並附來源，不只說「暫時無法回答」
     monkeypatch.setattr(knowledge_base, "search", lambda q, k=3: FAQ)
+    monkeypatch.setattr(knowledge_base, "best_match", lambda q, min_score: FAQ[0])
     _llm(monkeypatch, reply)
     res = answer("第一次養貓要準備什麼")
+    assert res["source"] == "rule" and res["refused"] is False and res["actions"]
+    assert res["sources"] == [{"title": "新手養貓準備清單", "ref": "faq-cat-001"}]
+    assert "準備貓砂盆與貓砂、飼料與水碗。" in res["reply"] and len(res["reply"]) <= ai_chat.REPLY_MAX
+
+
+@pytest.mark.parametrize("reply", BAD_LLM_OUTPUTS)
+def test_llm_failure_without_keyword_match_falls_back(monkeypatch, reply):
+    monkeypatch.setattr(knowledge_base, "search", lambda q, k=3: FAQ)
+    monkeypatch.setattr(knowledge_base, "best_match", lambda q, min_score: None)  # 只有弱比對
+    _llm(monkeypatch, reply)
+    res = answer("貓咪可以吃甜食嗎")
     assert res["source"] == "fallback" and res["sources"] == [] and res["refused"] is False
     assert res["reply"] == "小幫手暫時無法回答，請稍後再試" and res["actions"]
+
+
+def test_llm_failure_on_recommendation_question_guides_to_recommendations(monkeypatch):
+    monkeypatch.setattr(knowledge_base, "search", lambda q, k=3: [])
+    monkeypatch.setattr(knowledge_base, "all_entries", lambda: FAQ)
+    monkeypatch.setattr(knowledge_base, "best_match", lambda q, min_score: None)
+    _llm(monkeypatch, None)
+    res = answer("哪隻貓適合我")
+    assert res["source"] == "rule" and "看推薦動物" in res["reply"]
+    assert res["actions"][0]["to"] == "/recommendations"
 
 
 def test_answer_cites_only_used_and_retrieved_sources(monkeypatch):
@@ -147,3 +173,14 @@ def test_chat_returns_contract_shape(api, make_user, monkeypatch):
 
 def test_chat_requires_login(client):
     assert client.post("/api/ai/chat", json={"message": "嗨"}).status_code == 401
+
+
+@pytest.mark.parametrize("message, title", [
+    ("第一次養貓要準備什麼？", "新手養貓準備清單"),
+    ("怎麼在平台上送出認養申請？", "怎麼在平台上送出認養申請"),
+    ("貓咪可以吃甜食嗎", None),  # 0.33，會配到「認養前要先想清楚的事」
+    ("第一次養狗要準備什麼", None),  # 0.50，會配到養貓清單
+])
+def test_fallback_threshold_on_real_knowledge_base(message, title):
+    top = knowledge_base.best_match(message, ai_chat.FALLBACK_MIN_SCORE)
+    assert (top and top["title"]) == title
