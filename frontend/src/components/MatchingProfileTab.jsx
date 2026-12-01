@@ -38,7 +38,8 @@ const MatchingProfileTab = () => {
 
   // gameProfile 是 null，或回應沒有這個欄位（後端計畫 Task 4 完成前），都當成沒玩過
   const petType = profile?.gameProfile?.petType?.label ? profile.gameProfile.petType : null;
-  const goToGame = () => navigate('/match-game');
+  // 玩過的人按「再玩一次」直接開始，不再看開場；沒玩過的先看開場認識三種類型
+  const goToGame = () => navigate('/match-game', petType ? { state: { start: true } } : undefined);
 
   return (
     <div className="space-y-6">

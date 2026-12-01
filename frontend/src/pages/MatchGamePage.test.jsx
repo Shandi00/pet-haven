@@ -270,3 +270,17 @@ test('開始時讀不到配對檔案，照常玩 8 題，不擋遊戲', async ()
   await renderPage();
   expect(screen.getByText('第 1 題／共 8 題')).toBeInTheDocument();
 });
+
+test('玩過的人直接進遊戲頁：開場顯示上次的毛孩類型，按鈕是「再玩一次」', async () => {
+  matchingAPI.getProfile.mockResolvedValue(profileResponse({
+    recommendationProfile: FULL_PREFS,
+    gameProfile: { answers: [], petType: { code: 'couch-buddy', label: '居家宅宅型' } },
+  }));
+  await renderPage({ start: false });
+  expect(screen.getByText('你上次是「居家宅宅型」，可以再玩一次看看結果會不會變。')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '開始遊戲' })).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: '再玩一次' }));
+  await flush();
+  expect(screen.getByText('第 1 題／共 8 題')).toBeInTheDocument();
+});

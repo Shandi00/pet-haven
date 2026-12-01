@@ -1,5 +1,5 @@
 import React from 'react';
-import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { MemoryRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider, setLogger } from 'react-query';
 import { render, screen, fireEvent } from '@testing-library/react';
 import MatchingProfileTab from './MatchingProfileTab';
@@ -21,6 +21,9 @@ const baseProfile = {
   environmentProfile: {},
 };
 
+// 顯示有沒有帶「直接開始」：玩過的人按「再玩一次」要跳過開場
+const GameProbe = () => <div>配對小遊戲頁{useLocation().state?.start ? '（直接開始）' : ''}</div>;
+
 const respondWith = (data) => matchingAPI.getProfile.mockResolvedValue({ data: { success: true, data } });
 
 const renderTab = () =>
@@ -29,7 +32,7 @@ const renderTab = () =>
       <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <Routes>
           <Route path="/" element={<MatchingProfileTab />} />
-          <Route path="/match-game" element={<div>配對小遊戲頁</div>} />
+          <Route path="/match-game" element={<GameProbe />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>
@@ -105,4 +108,12 @@ test('讀取失敗時顯示後端的訊息', async () => {
 
   expect(await screen.findByRole('alert')).toHaveTextContent('找不到使用者');
   setLogger(console);
+});
+
+test('玩過的人按「再玩一次」直接開始遊戲，不再看開場', async () => {
+  respondWith(gameProfileWith({ code: 'outdoor-buddy', label: '戶外冒險型' }));
+  renderTab();
+
+  fireEvent.click(await screen.findByRole('button', { name: '再玩一次' }));
+  expect(screen.getByText('配對小遊戲頁（直接開始）')).toBeInTheDocument();
 });

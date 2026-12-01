@@ -137,3 +137,11 @@ test('讀取失敗時顯示後端訊息，沒有訊息時顯示連線失敗，�
   fireEvent.click(screen.getByRole('button', { name: '重試' }));
   expect(await screen.findByRole('heading', { name: '小黑' })).toBeInTheDocument();
 });
+
+test('玩過遊戲時，上方按鈕是「再玩一次配對遊戲」，按下直接開始', async () => {
+  aiService.getTop3.mockResolvedValue(top3([item('a', '小黑')]));
+  renderPage();
+
+  fireEvent.click(await screen.findByRole('button', { name: '再玩一次配對遊戲' }));
+  expect(await screen.findByText('配對小遊戲頁（直接開始）')).toBeInTheDocument();
+});
