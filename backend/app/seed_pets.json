@@ -1673,5 +1673,1032 @@
     "adoptionFee": 400,
     "description": "嘟嘟是親人的天竺鼠，聽到塑膠袋聲音就會嘟嘟叫討食，最愛紅蘿蔔和牧草。個性溫和，適合有小孩的家庭一起照顧，天竺鼠喜歡群居，可以考慮與同伴一起認養。",
     "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "阿拉",
+    "species": "dog",
+    "breed": "哈士奇",
+    "gender": "male",
+    "age": {
+      "value": 4,
+      "unit": "years"
+    },
+    "ageCategory": "adult",
+    "size": "large",
+    "weight": 23,
+    "color": "黑白色",
+    "healthStatus": {
+      "vaccinated": true,
+      "spayed": true,
+      "microchipped": true
+    },
+    "personality": {
+      "traits": [
+        "energetic",
+        "independent",
+        "social"
+      ],
+      "goodWith": {
+        "children": true,
+        "otherPets": false,
+        "strangers": true
+      },
+      "activityLevel": "high"
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1568572933382-74d440642117?w=600",
+        "filename": "husky.jpg",
+        "isPrimary": true,
+        "caption": "阿拉的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-08-20T00:00:00.000Z",
+      "source": "stray",
+      "location": "桃園市動物保護教育園區",
+      "kennel": "H101"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 1500,
+    "description": "阿拉是精力旺盛的哈士奇，喜歡跑步和拉著人往前衝，對人很友善。牠會追逐貓和小動物，不適合家裡已有其他寵物的家庭。怕熱、會挖洞，需要每天大量運動和穩固的圍籬。",
+    "story": "在桃園山區被發現時沒有晶片，志工推測是被棄養的。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "黑皮",
+    "species": "dog",
+    "breed": "德國狼犬",
+    "gender": "male",
+    "age": {
+      "value": 6,
+      "unit": "years"
+    },
+    "ageCategory": "adult",
+    "size": "extra-large",
+    "weight": 41,
+    "color": "黑棕色長毛",
+    "healthStatus": {
+      "vaccinated": true,
+      "spayed": true,
+      "microchipped": true
+    },
+    "personality": {
+      "traits": [
+        "protective",
+        "loyal",
+        "calm"
+      ],
+      "goodWith": {
+        "children": false,
+        "otherPets": false,
+        "strangers": false
+      },
+      "activityLevel": "moderate",
+      "specialNeeds": [
+        "需要有經驗的飼主持續社會化訓練"
+      ]
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1589941013453-ec89f33b5e95?w=600",
+        "filename": "shepherd.jpg",
+        "isPrimary": true,
+        "caption": "黑皮的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-04-11T00:00:00.000Z",
+      "source": "transfer",
+      "location": "台中市動物之家",
+      "kennel": "T201"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 2000,
+    "description": "黑皮是體型很大的長毛德國狼犬，對熟悉的人非常忠心，會主動守護家人。牠對陌生人、小孩與其他動物警戒心強，需要有大型犬經驗、能持續訓練的飼主，以及足夠的活動空間。",
+    "story": "原本是工作犬，退役後由其他收容所轉來，基本服從指令都很熟練。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "捲捲",
+    "species": "dog",
+    "breed": "可卡犬",
+    "gender": "female",
+    "age": {
+      "value": 5,
+      "unit": "years"
+    },
+    "ageCategory": "adult",
+    "size": "medium",
+    "weight": 13,
+    "color": "金黃色",
+    "healthStatus": {
+      "vaccinated": true,
+      "spayed": true,
+      "microchipped": true
+    },
+    "personality": {
+      "traits": [
+        "friendly",
+        "gentle",
+        "playful"
+      ],
+      "goodWith": {
+        "children": true,
+        "otherPets": true,
+        "strangers": true
+      },
+      "activityLevel": "moderate",
+      "specialNeeds": [
+        "耳朵容易發炎，需要每週清潔"
+      ]
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1588943211346-0908a1fb0b01?w=600",
+        "filename": "cocker.jpg",
+        "isPrimary": true,
+        "caption": "捲捲的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-06-02T00:00:00.000Z",
+      "source": "owner-surrender",
+      "location": "台中市動物之家",
+      "kennel": "T203"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 1500,
+    "description": "捲捲是溫柔愛撒嬌的可卡犬，喜歡翻肚子討摸，和小孩、貓狗都能相處。長耳朵通風較差，需要每週清潔耳朵，捲毛也要定期修剪，適合願意花時間整理毛髮的家庭。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "泡芙",
+    "species": "dog",
+    "breed": "貴賓混種",
+    "gender": "male",
+    "age": {
+      "value": 2,
+      "unit": "years"
+    },
+    "ageCategory": "adult",
+    "size": "small",
+    "weight": 5,
+    "color": "白色",
+    "healthStatus": {
+      "vaccinated": true,
+      "spayed": true,
+      "microchipped": true
+    },
+    "personality": {
+      "traits": [
+        "energetic",
+        "playful",
+        "social"
+      ],
+      "goodWith": {
+        "children": true,
+        "otherPets": true,
+        "strangers": true
+      },
+      "activityLevel": "high"
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1534361960057-19889db9621e?w=600",
+        "filename": "poodle-mix.jpg",
+        "isPrimary": true,
+        "caption": "泡芙的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-09-09T00:00:00.000Z",
+      "source": "stray",
+      "location": "高雄市動物保護關愛園區",
+      "kennel": "K101"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 1000,
+    "description": "泡芙是活力滿滿的貴賓混種，最愛在草地上奔跑和撿球，看到人就興奮地跳起來。和小孩、其他狗狗都玩得來，捲毛需要每一到兩個月美容一次，適合有時間陪玩的家庭。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "小不點",
+    "species": "dog",
+    "breed": "約克夏",
+    "gender": "female",
+    "age": {
+      "value": 4,
+      "unit": "months"
+    },
+    "ageCategory": "young",
+    "size": "small",
+    "weight": 1.2,
+    "color": "黑棕色",
+    "healthStatus": {
+      "vaccinated": true,
+      "spayed": false,
+      "microchipped": true
+    },
+    "personality": {
+      "traits": [
+        "shy",
+        "curious",
+        "gentle"
+      ],
+      "goodWith": {
+        "children": false,
+        "otherPets": true,
+        "strangers": false
+      },
+      "activityLevel": "moderate"
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1546527868-ccb7ee7dfa6a?w=600",
+        "filename": "yorkie-puppy.jpg",
+        "isPrimary": true,
+        "caption": "小不點的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-10-12T00:00:00.000Z",
+      "source": "transfer",
+      "location": "新北市動物之家",
+      "kennel": "B120"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 1200,
+    "description": "小不點是四個月大的約克夏幼犬，體型非常小，個性害羞，需要時間慢慢建立信任。因為骨架細小容易受傷，不適合有年幼孩童的家庭；需要耐心陪牠社會化與學習上廁所。",
+    "story": "從繁殖場救援後轉來，剛來時很怕人，現在已會主動靠近熟悉的志工。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "噗噗",
+    "species": "dog",
+    "breed": "法國鬥牛犬",
+    "gender": "male",
+    "age": {
+      "value": 3,
+      "unit": "years"
+    },
+    "ageCategory": "adult",
+    "size": "small",
+    "weight": 11,
+    "color": "奶油色",
+    "healthStatus": {
+      "vaccinated": true,
+      "spayed": true,
+      "microchipped": true
+    },
+    "personality": {
+      "traits": [
+        "calm",
+        "friendly",
+        "quiet"
+      ],
+      "goodWith": {
+        "children": true,
+        "otherPets": true,
+        "strangers": true
+      },
+      "activityLevel": "low",
+      "specialNeeds": [
+        "短吻犬怕熱，夏天需要冷氣，避免劇烈運動"
+      ]
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=600",
+        "filename": "frenchie.jpg",
+        "isPrimary": true,
+        "caption": "噗噗的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-07-30T00:00:00.000Z",
+      "source": "owner-surrender",
+      "location": "台北市愛心收容所",
+      "kennel": "A128"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 1500,
+    "description": "噗噗是個性穩定的法國鬥牛犬，不太吠叫，喜歡窩在主人腳邊打呼。和小孩、其他寵物都能相處，運動量需求低，很適合住公寓的家庭，但夏天一定要有冷氣。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "鬍子",
+    "species": "dog",
+    "breed": "迷你雪納瑞",
+    "gender": "male",
+    "age": {
+      "value": 10,
+      "unit": "years"
+    },
+    "ageCategory": "senior",
+    "size": "small",
+    "weight": 7,
+    "color": "椒鹽色",
+    "healthStatus": {
+      "vaccinated": true,
+      "spayed": true,
+      "microchipped": true
+    },
+    "personality": {
+      "traits": [
+        "loyal",
+        "quiet",
+        "protective"
+      ],
+      "goodWith": {
+        "children": false,
+        "otherPets": true,
+        "strangers": false
+      },
+      "activityLevel": "low",
+      "specialNeeds": [
+        "需要低脂飲食"
+      ]
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1625316708582-7c38734be31d?w=600",
+        "filename": "schnauzer.jpg",
+        "isPrimary": true,
+        "caption": "鬍子的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-03-18T00:00:00.000Z",
+      "source": "owner-surrender",
+      "location": "新北市動物之家",
+      "kennel": "B122"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 0,
+    "description": "鬍子是十歲的迷你雪納瑞，對家人非常忠心，會守在門口等人回家。年紀大了喜歡安靜，不喜歡被小孩追逐，對陌生人會吠叫提醒。散步短短的就好，適合生活規律的成人家庭。",
+    "story": "飼主搬到國外無法帶走，鬍子仍很想念家人，需要一個溫暖的新家。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "黑糖",
+    "species": "dog",
+    "breed": "巴哥",
+    "gender": "female",
+    "age": {
+      "value": 8,
+      "unit": "years"
+    },
+    "ageCategory": "senior",
+    "size": "small",
+    "weight": 8,
+    "color": "黑色",
+    "healthStatus": {
+      "vaccinated": true,
+      "spayed": true,
+      "microchipped": true
+    },
+    "personality": {
+      "traits": [
+        "gentle",
+        "calm",
+        "friendly"
+      ],
+      "goodWith": {
+        "children": true,
+        "otherPets": true,
+        "strangers": true
+      },
+      "activityLevel": "low",
+      "specialNeeds": [
+        "短吻犬呼吸較費力，需控制體重"
+      ]
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1517423440428-a5a00ad493e8?w=600",
+        "filename": "pug.jpg",
+        "isPrimary": true,
+        "caption": "黑糖的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-05-21T00:00:00.000Z",
+      "source": "stray",
+      "location": "台中市動物之家",
+      "kennel": "T205"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 500,
+    "description": "黑糖是溫和親人的黑色巴哥，喜歡被抱和曬太陽，和小孩、其他寵物都相處融洽。短吻犬容易喘，散步要選涼爽的時段並控制體重，適合步調較慢、能陪伴牠的家庭。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "橘座",
+    "species": "cat",
+    "breed": "米克斯",
+    "gender": "male",
+    "age": {
+      "value": 9,
+      "unit": "years"
+    },
+    "ageCategory": "senior",
+    "size": "medium",
+    "weight": 6,
+    "color": "橘色",
+    "healthStatus": {
+      "vaccinated": true,
+      "spayed": true,
+      "microchipped": true
+    },
+    "personality": {
+      "traits": [
+        "calm",
+        "independent",
+        "quiet"
+      ],
+      "goodWith": {
+        "children": true,
+        "otherPets": false,
+        "strangers": true
+      },
+      "activityLevel": "low"
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1519052537078-e6302a4968d4?w=600",
+        "filename": "orange-senior.jpg",
+        "isPrimary": true,
+        "caption": "橘座的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-02-26T00:00:00.000Z",
+      "source": "owner-surrender",
+      "location": "台北市愛心收容所",
+      "kennel": "C215"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 0,
+    "description": "橘座是九歲的橘貓，個性沉穩，喜歡睡在陽光下。對人很溫和，小孩輕輕摸也不介意，但不喜歡和其他貓狗分享地盤，適合當家中唯一的寵物，也很適合白天要上班的人。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "豹豹",
+    "species": "cat",
+    "breed": "孟加拉貓",
+    "gender": "female",
+    "age": {
+      "value": 2,
+      "unit": "years"
+    },
+    "ageCategory": "adult",
+    "size": "medium",
+    "weight": 4.5,
+    "color": "豹紋",
+    "healthStatus": {
+      "vaccinated": true,
+      "spayed": true,
+      "microchipped": true
+    },
+    "personality": {
+      "traits": [
+        "energetic",
+        "curious",
+        "active"
+      ],
+      "goodWith": {
+        "children": true,
+        "otherPets": true,
+        "strangers": false
+      },
+      "activityLevel": "high"
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1501820488136-72669149e0d4?w=600",
+        "filename": "bengal.jpg",
+        "isPrimary": true,
+        "caption": "豹豹的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-07-07T00:00:00.000Z",
+      "source": "owner-surrender",
+      "location": "桃園市動物保護教育園區",
+      "kennel": "H103"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 2000,
+    "description": "豹豹是充滿野性魅力的孟加拉貓，精力旺盛、愛爬高、喜歡玩水和互動玩具。對陌生人會先觀察，熟了之後很黏人。需要貓跳台和每天固定的遊戲時間，不適合長時間獨處。",
+    "story": "原飼主低估了牠的運動量而送養，豹豹需要能陪牠玩的家庭。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "小藍",
+    "species": "cat",
+    "breed": "米克斯",
+    "gender": "male",
+    "age": {
+      "value": 3,
+      "unit": "years"
+    },
+    "ageCategory": "adult",
+    "size": "medium",
+    "weight": 5,
+    "color": "灰虎斑",
+    "healthStatus": {
+      "vaccinated": true,
+      "spayed": true,
+      "microchipped": true
+    },
+    "personality": {
+      "traits": [
+        "shy",
+        "quiet",
+        "gentle"
+      ],
+      "goodWith": {
+        "children": false,
+        "otherPets": true,
+        "strangers": false
+      },
+      "activityLevel": "moderate"
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1478098711619-5ab0b478d6e6?w=600",
+        "filename": "shy-tabby.jpg",
+        "isPrimary": true,
+        "caption": "小藍的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-06-25T00:00:00.000Z",
+      "source": "stray",
+      "location": "高雄市動物保護關愛園區",
+      "kennel": "K103"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 800,
+    "description": "小藍有一雙漂亮的藍眼睛，個性非常害羞，剛到新環境會躲起來好幾天。牠能和其他溫和的貓相處，但會被小孩的聲音嚇到，需要安靜的家庭和耐心，熟悉後會在夜裡來討摸。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "拍拍",
+    "species": "cat",
+    "breed": "米克斯",
+    "gender": "female",
+    "age": {
+      "value": 8,
+      "unit": "months"
+    },
+    "ageCategory": "young",
+    "size": "small",
+    "weight": 3,
+    "color": "棕虎斑",
+    "healthStatus": {
+      "vaccinated": true,
+      "spayed": true,
+      "microchipped": true
+    },
+    "personality": {
+      "traits": [
+        "playful",
+        "friendly",
+        "social"
+      ],
+      "goodWith": {
+        "children": true,
+        "otherPets": true,
+        "strangers": true
+      },
+      "activityLevel": "high"
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1415369629372-26f2fe60c467?w=600",
+        "filename": "high-five-cat.jpg",
+        "isPrimary": true,
+        "caption": "拍拍的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-04-15T00:00:00.000Z",
+      "source": "born-in-shelter",
+      "location": "台北市愛心收容所",
+      "kennel": "C218"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 1000,
+    "description": "拍拍是八個月大的幼貓，會用前掌和人擊掌，好奇又愛玩。和小孩、狗狗、其他貓都相處愉快，適合第一次養貓、家裡熱鬧的家庭，需要每天陪牠玩逗貓棒消耗體力。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "白雪",
+    "species": "cat",
+    "breed": "長毛米克斯",
+    "gender": "female",
+    "age": {
+      "value": 6,
+      "unit": "years"
+    },
+    "ageCategory": "adult",
+    "size": "medium",
+    "weight": 4,
+    "color": "白色長毛",
+    "healthStatus": {
+      "vaccinated": true,
+      "spayed": true,
+      "microchipped": true
+    },
+    "personality": {
+      "traits": [
+        "gentle",
+        "calm",
+        "independent"
+      ],
+      "goodWith": {
+        "children": true,
+        "otherPets": false,
+        "strangers": false
+      },
+      "activityLevel": "moderate"
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1606214174585-fe31582dc6ee?w=600",
+        "filename": "white-longhair.jpg",
+        "isPrimary": true,
+        "caption": "白雪的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-08-03T00:00:00.000Z",
+      "source": "transfer",
+      "location": "台中市動物之家",
+      "kennel": "T207"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 1200,
+    "description": "白雪是優雅的白色長毛貓，個性溫和、喜歡待在高處觀察大家。能接受小孩溫柔的撫摸，但不喜歡其他動物，對陌生人也會保持距離。長毛需要每天梳理，適合有耐心的家庭。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "咖啡",
+    "species": "cat",
+    "breed": "暹羅貓",
+    "gender": "male",
+    "age": {
+      "value": 4,
+      "unit": "years"
+    },
+    "ageCategory": "adult",
+    "size": "medium",
+    "weight": 4,
+    "color": "重點色",
+    "healthStatus": {
+      "vaccinated": true,
+      "spayed": true,
+      "microchipped": true
+    },
+    "personality": {
+      "traits": [
+        "social",
+        "curious",
+        "loyal"
+      ],
+      "goodWith": {
+        "children": true,
+        "otherPets": true,
+        "strangers": true
+      },
+      "activityLevel": "high"
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1592652426689-4e4f12c4aef5?w=600",
+        "filename": "siamese.jpg",
+        "isPrimary": true,
+        "caption": "咖啡的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-05-14T00:00:00.000Z",
+      "source": "owner-surrender",
+      "location": "新北市動物之家",
+      "kennel": "D107"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 1500,
+    "description": "咖啡是很愛說話的暹羅貓，會一直喵喵叫跟人聊天，喜歡跟著主人到處走。親人又好奇，和小孩、其他寵物都能相處，但叫聲比較大，不適合怕吵或住在隔音差公寓的家庭。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "栗子",
+    "species": "rabbit",
+    "breed": "垂耳兔",
+    "gender": "female",
+    "age": {
+      "value": 7,
+      "unit": "years"
+    },
+    "ageCategory": "senior",
+    "size": "small",
+    "weight": 2.5,
+    "color": "栗棕色",
+    "healthStatus": {
+      "vaccinated": false,
+      "spayed": true,
+      "microchipped": false
+    },
+    "personality": {
+      "traits": [
+        "calm",
+        "gentle",
+        "quiet"
+      ],
+      "goodWith": {
+        "children": true,
+        "otherPets": false,
+        "strangers": true
+      },
+      "activityLevel": "low"
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1452857297128-d9c29adba80b?w=600",
+        "filename": "senior-lop.jpg",
+        "isPrimary": true,
+        "caption": "栗子的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-01-20T00:00:00.000Z",
+      "source": "owner-surrender",
+      "location": "高雄市動物保護關愛園區",
+      "kennel": "K105"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 0,
+    "description": "栗子是七歲的老兔子，個性溫順，喜歡在人旁邊安靜地吃牧草。能接受小孩溫柔地摸摸，但會被貓狗嚇到，家中最好沒有其他寵物。年紀大了活動量低，需要柔軟的墊材與規律飲食。",
+    "story": "原飼主的孩子長大離家，栗子需要新的家人陪牠度過晚年。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "芝麻",
+    "species": "rabbit",
+    "breed": "荷蘭兔",
+    "gender": "male",
+    "age": {
+      "value": 5,
+      "unit": "months"
+    },
+    "ageCategory": "young",
+    "size": "small",
+    "weight": 1.2,
+    "color": "黑白色",
+    "healthStatus": {
+      "vaccinated": false,
+      "spayed": false,
+      "microchipped": false
+    },
+    "personality": {
+      "traits": [
+        "energetic",
+        "curious",
+        "shy"
+      ],
+      "goodWith": {
+        "children": false,
+        "otherPets": true,
+        "strangers": false
+      },
+      "activityLevel": "high"
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1518796745738-41048802f99a?w=600",
+        "filename": "dutch-rabbit.jpg",
+        "isPrimary": true,
+        "caption": "芝麻的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-10-01T00:00:00.000Z",
+      "source": "stray",
+      "location": "桃園市動物保護教育園區",
+      "kennel": "H105"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 500,
+    "description": "芝麻是五個月大的荷蘭兔，精力充沛，常常原地跳躍轉圈。對人還有點害羞，被突然抱起會掙扎，不適合年幼的孩子。需要每天在安全的空間放風，也還沒結紮，認養後需要安排。",
+    "story": "在公園草叢被發現，推測是被棄養的寵物兔。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "年糕",
+    "species": "guinea-pig",
+    "breed": "天竺鼠",
+    "gender": "male",
+    "age": {
+      "value": 2,
+      "unit": "years"
+    },
+    "ageCategory": "adult",
+    "size": "small",
+    "weight": 1.1,
+    "color": "三色",
+    "healthStatus": {
+      "vaccinated": false,
+      "spayed": false,
+      "microchipped": false
+    },
+    "personality": {
+      "traits": [
+        "social",
+        "curious",
+        "friendly"
+      ],
+      "goodWith": {
+        "children": true,
+        "otherPets": true,
+        "strangers": true
+      },
+      "activityLevel": "moderate"
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1612267168669-679c961c5b31?w=600",
+        "filename": "guinea-pigs.jpg",
+        "isPrimary": true,
+        "caption": "年糕的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-09-14T00:00:00.000Z",
+      "source": "owner-surrender",
+      "location": "台中市動物之家",
+      "kennel": "T209"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 300,
+    "description": "年糕是親人的三色天竺鼠，會用叫聲跟人打招呼，喜歡吃新鮮蔬菜。個性溫和適合有小孩的家庭，天竺鼠是群居動物，牠和兩位室友感情很好，建議一起認養或家中已有同伴。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "慢慢",
+    "species": "other",
+    "breed": "蘇卡達象龜",
+    "gender": "unknown",
+    "age": {
+      "value": 5,
+      "unit": "years"
+    },
+    "ageCategory": "adult",
+    "size": "medium",
+    "weight": 8,
+    "color": "淺棕色",
+    "healthStatus": {
+      "vaccinated": false,
+      "spayed": false,
+      "microchipped": false
+    },
+    "personality": {
+      "traits": [
+        "calm",
+        "independent",
+        "quiet"
+      ],
+      "goodWith": {
+        "children": true,
+        "otherPets": false,
+        "strangers": true
+      },
+      "activityLevel": "low",
+      "specialNeeds": [
+        "需要 UVB 燈與加溫設備"
+      ]
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1508455858334-95337ba25607?w=600",
+        "filename": "tortoise.jpg",
+        "isPrimary": true,
+        "caption": "慢慢的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-06-30T00:00:00.000Z",
+      "source": "transfer",
+      "location": "台北市愛心收容所",
+      "kennel": "E106"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 0,
+    "description": "慢慢是五歲的蘇卡達象龜，個性溫和安靜，喜歡在草地上曬太陽吃草。陸龜壽命很長、長大後體型可達數十公斤，需要寬敞的戶外空間、UVB 燈與加溫設備，是需要長期承諾的伴侶。",
+    "story": "原飼主不知道牠會長這麼大而送養，認養前請評估長期的居住空間。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "小天",
+    "species": "bird",
+    "breed": "虎皮鸚鵡",
+    "gender": "female",
+    "age": {
+      "value": 1,
+      "unit": "years"
+    },
+    "ageCategory": "adult",
+    "size": "small",
+    "weight": 0.04,
+    "color": "天藍色",
+    "healthStatus": {
+      "vaccinated": false,
+      "spayed": false,
+      "microchipped": false
+    },
+    "personality": {
+      "traits": [
+        "gentle",
+        "shy",
+        "curious"
+      ],
+      "goodWith": {
+        "children": true,
+        "otherPets": false,
+        "strangers": false
+      },
+      "activityLevel": "moderate"
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1522858547137-f1dcec554f55?w=600",
+        "filename": "budgie.jpg",
+        "isPrimary": true,
+        "caption": "小天的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-08-26T00:00:00.000Z",
+      "source": "owner-surrender",
+      "location": "新北市動物之家",
+      "kennel": "G103"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 300,
+    "description": "小天是天藍色的虎皮鸚鵡，個性溫和但有點害羞，熟悉後會站在手指上。叫聲輕柔，適合住公寓的家庭。家中有貓狗會讓牠緊張，需要每天出籠活動和陪伴，也可以考慮找同伴。",
+    "createdBy": "__SHELTER__"
+  },
+  {
+    "name": "芒果",
+    "species": "bird",
+    "breed": "金太陽鸚鵡",
+    "gender": "male",
+    "age": {
+      "value": 3,
+      "unit": "years"
+    },
+    "ageCategory": "adult",
+    "size": "small",
+    "weight": 0.12,
+    "color": "橘黃色",
+    "healthStatus": {
+      "vaccinated": false,
+      "spayed": false,
+      "microchipped": false
+    },
+    "personality": {
+      "traits": [
+        "social",
+        "energetic",
+        "loyal"
+      ],
+      "goodWith": {
+        "children": false,
+        "otherPets": false,
+        "strangers": false
+      },
+      "activityLevel": "high"
+    },
+    "photos": [
+      {
+        "url": "https://images.unsplash.com/photo-1555169062-013468b47731?w=600",
+        "filename": "sun-conure.jpg",
+        "isPrimary": true,
+        "caption": "芒果的照片"
+      }
+    ],
+    "shelterInfo": {
+      "intakeDate": "2024-07-19T00:00:00.000Z",
+      "source": "owner-surrender",
+      "location": "高雄市動物保護關愛園區",
+      "kennel": "K107"
+    },
+    "adoptionStatus": "available",
+    "adoptionFee": 1000,
+    "description": "芒果是色彩鮮豔的金太陽鸚鵡，非常黏主人，喜歡被摸頭和站在肩上。叫聲很響亮、興奮時可能咬手，不適合有小孩、其他寵物或怕吵的家庭，需要每天大量互動與啃咬玩具。",
+    "story": "原飼主因鄰居抱怨叫聲而送養，芒果需要能接受牠嗓門的家庭。",
+    "createdBy": "__SHELTER__"
   }
 ]
