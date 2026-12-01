@@ -1,3 +1,7 @@
+import json
+from collections import Counter
+from pathlib import Path
+
 from pydantic import SecretStr
 
 import seed
@@ -8,6 +12,7 @@ def _login(api, password):
     return api.post("/api/auth/login", json={"email": "shelter@example.com", "password": password})
 
 
+SEED_PETS = json.loads((Path(seed.__file__).parent / "app" / "seed_pets.json").read_text(encoding="utf-8"))
 FIXTURE_EMAILS = {"shelter@example.com", "shelter2@example.com", "adopter.full@example.com",
                   "adopter.empty@example.com"}
 
@@ -16,16 +21,34 @@ def test_seed_is_idempotent_and_valid(api, sync_db, monkeypatch):
     # 測的是沒設定 SEED_SHELTER_PASSWORD 的情況；不能受本機 backend/.env 的設定影響
     monkeypatch.setattr(get_settings(), "seed_shelter_password", SecretStr(""))
     first = api.portal.call(seed.seed)
-    assert first["added"] == 12 and first["skipped"] == 0
+    n = len(SEED_PETS)
+    assert first["added"] == n and first["skipped"] == 0
     second = api.portal.call(seed.seed)
-    assert second["added"] == 0 and second["skipped"] == 12
+    assert second["added"] == 0 and second["skipped"] == n
     # 重跑不會重複建立帳號（T08）
     emails = [u["email"] for u in sync_db.users.find({"email": {"$regex": "@example[.]com$"}})]
     assert sorted(emails) == sorted(FIXTURE_EMAILS)
-    pets = api.get("/api/pets", params={"limit": 20}).json()["pets"]
-    assert len(pets) == 12 and all(p["createdBy"]["username"] == "lovepets_shelter" for p in pets)
+    pets = api.get("/api/pets", params={"limit": 100}).json()["pets"]
+    assert len(pets) == n and all(p["createdBy"]["username"] == "lovepets_shelter" for p in pets)
     r = _login(api, seed.DEFAULT_SHELTER_PASSWORD)
     assert r.status_code == 200 and r.json()["user"]["role"] == "shelter"
+
+
+def test_seed_pets_cover_matching_fields():
+    # 擴充測資（T08）：除了刻意缺漏的固定測資，每隻都要有個性、相處對象與活動量，Top 3 才有東西可以比
+    incomplete = {seed.FIXTURE_PET_NO_GOOD_WITH}
+    assert len({p["name"] for p in SEED_PETS}) == len(SEED_PETS)
+    for p in SEED_PETS:
+        if p["name"] in incomplete:
+            continue
+        personality = p["personality"]
+        assert personality["traits"] and personality["activityLevel"], p["name"]
+        assert all(isinstance(personality["goodWith"].get(k), bool) for k in ("children", "otherPets")), p["name"]
+    # 物種、體型、年齡、活動量都要有不同的值，配對才分得出高低
+    assert len(Counter(p["species"] for p in SEED_PETS)) >= 5
+    for field in ("size", "ageCategory"):
+        assert len({p[field] for p in SEED_PETS}) >= 3, field
+    assert {p["personality"]["activityLevel"] for p in SEED_PETS} == {"low", "moderate", "high"}
 
 
 def _login_as(api, email, password=seed.DEFAULT_SHELTER_PASSWORD):
