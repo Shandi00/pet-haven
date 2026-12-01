@@ -22,17 +22,19 @@ async function loginTo(page, email, path) {
 const dislikeButtons = (page) => page.getByRole('button', { name: / 不適合$/ });
 
 test.describe('真實 Top 3 與 T08 固定測資', () => {
-  test('配對檔案全空的帳號，推薦頁先請他玩配對遊戲', async ({ page }) => {
+  test('沒玩過遊戲的帳號，推薦頁照樣顯示推薦但沒有分數，最上面提示去玩遊戲', async ({ page }) => {
+    test.setTimeout(90000);
     await loginTo(page, EMPTY, '/recommendations');
-    await expect(page.getByRole('heading', { name: '先陪我玩個小遊戲吧！' })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByRole('button', { name: '開始配對遊戲' })).toBeVisible();
+    await expect(page.getByText('還沒有玩配對小遊戲？')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole('button', { name: '去玩配對遊戲' })).toBeVisible();
+    await expect(dislikeButtons(page).first()).toBeVisible({ timeout: 45000 });
+    await expect(page.getByText(/^\d+ 分$/)).toHaveCount(0);
   });
 
   test('有小孩的帳號看到 3 隻推薦且附理由，不適合小孩的阿虎被篩掉', async ({ page }) => {
     test.setTimeout(90000); // 第一次產生理由要等 Gemini，最多約 8 秒一隻
     await loginTo(page, FULL, '/recommendations');
-    // 固定測資帳號沒玩過遊戲，先略過遊戲直接看推薦
-    await page.getByRole('button', { name: '先看推薦' }).click();
+    // 固定測資帳號沒玩過遊戲：直接顯示推薦（硬條件照樣套用），不顯示分數
 
     await expect(dislikeButtons(page)).toHaveCount(3, { timeout: 45000 });
     const names = await dislikeButtons(page).evaluateAll(

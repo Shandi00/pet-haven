@@ -37,25 +37,28 @@ beforeEach(() => {
   aiService.getProfile.mockResolvedValue(profile(PLAYED));
 });
 
-test('沒玩過配對遊戲時先請使用者玩遊戲，不讀推薦；按「先看推薦」才讀取', async () => {
+test('沒玩過配對遊戲時直接顯示推薦，不顯示分數與名次，最上面提示去玩遊戲', async () => {
   aiService.getProfile.mockResolvedValue(profile(null));
   aiService.getTop3.mockResolvedValue(top3([item('a', '小黑')]));
   renderPage();
 
-  expect(await screen.findByRole('heading', { name: '先陪我玩個小遊戲吧！' })).toBeInTheDocument();
-  expect(aiService.getTop3).not.toHaveBeenCalled();
-  expect(screen.queryByRole('button', { name: '玩配對遊戲讓推薦更準' })).not.toBeInTheDocument();
-
-  fireEvent.click(screen.getByRole('button', { name: '先看推薦' }));
   expect(await screen.findByRole('heading', { name: '小黑' })).toBeInTheDocument();
   expect(aiService.getTop3).toHaveBeenCalledTimes(1);
+  expect(screen.getByText('小黑的理由')).toBeInTheDocument();
+  // 沒玩遊戲：只依填過的資料排除不適合的，不顯示分數、等級與名次
+  expect(screen.queryByText('很適合')).not.toBeInTheDocument();
+  expect(screen.queryByText(/^80/)).not.toBeInTheDocument();
+  expect(screen.queryByText('1')).not.toBeInTheDocument();
+  expect(screen.getByText('還沒有玩配對小遊戲？')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '玩配對遊戲讓推薦更準' })).not.toBeInTheDocument();
 });
 
-test('沒玩過時按「開始配對遊戲」前往遊戲並直接開始', async () => {
+test('沒玩過時按提示的「去玩配對遊戲」前往遊戲並直接開始', async () => {
   aiService.getProfile.mockResolvedValue(profile(null));
+  aiService.getTop3.mockResolvedValue(top3([item('a', '小黑')]));
   renderPage();
 
-  fireEvent.click(await screen.findByRole('button', { name: '開始配對遊戲' }));
+  fireEvent.click(await screen.findByRole('button', { name: '去玩配對遊戲' }));
   expect(await screen.findByText('配對小遊戲頁（直接開始）')).toBeInTheDocument();
 });
 
@@ -65,7 +68,9 @@ test('玩過遊戲時直接顯示推薦，標題下方顯示毛孩類型', async
 
   expect(await screen.findByRole('heading', { name: '小黑' })).toBeInTheDocument();
   expect(screen.getByText('你的毛孩類型：戶外冒險型')).toBeInTheDocument();
-  expect(screen.queryByRole('heading', { name: '先陪我玩個小遊戲吧！' })).not.toBeInTheDocument();
+  expect(screen.getByText('很適合')).toBeInTheDocument(); // 玩過才顯示分數與等級
+  expect(screen.getByText('1')).toBeInTheDocument();
+  expect(screen.queryByText('還沒有玩配對小遊戲？')).not.toBeInTheDocument();
 });
 
 test('讀不到配對檔案時不擋，照常顯示推薦', async () => {

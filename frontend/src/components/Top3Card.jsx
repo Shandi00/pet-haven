@@ -18,7 +18,8 @@ const LEVEL = {
 
 const ageText = (age) => (age?.value ? `${age.value} ${age.unit === 'months' ? '個月' : '歲'}` : '');
 
-const Top3Card = ({ item, rank, onLike, onDislike, disabled = false }) => {
+// showScore=false：沒玩過配對遊戲，推薦只做硬條件篩選，不顯示分數與等級
+const Top3Card = ({ item, rank, onLike, onDislike, disabled = false, showScore = true }) => {
   const { pet, score, matchLevel, reason } = item;
   const level = LEVEL[matchLevel] || LEVEL.good;
   const facts = [SPECIES[pet.species], pet.breed, ageText(pet.age), SIZE[pet.size],
@@ -49,10 +50,12 @@ const Top3Card = ({ item, rank, onLike, onDislike, disabled = false }) => {
         <div>
           <div className="flex items-start justify-between gap-2">
             <h3 className="text-xl font-bold text-gray-900">{pet.name}</h3>
-            <div className="text-right shrink-0">
-              <div className="text-2xl font-bold text-primary-600">{score}<span className="text-sm font-medium"> 分</span></div>
-              <Badge variant={level.variant} size="sm">{level.label}</Badge>
-            </div>
+            {showScore && (
+              <div className="text-right shrink-0">
+                <div className="text-2xl font-bold text-primary-600">{score}<span className="text-sm font-medium"> 分</span></div>
+                <Badge variant={level.variant} size="sm">{level.label}</Badge>
+              </div>
+            )}
           </div>
           <p className="mt-1 text-sm text-gray-600">{facts.join('・')}</p>
         </div>
@@ -145,6 +148,7 @@ Top3Card.propTypes = {
   onLike: PropTypes.func.isRequired,
   onDislike: PropTypes.func.isRequired,
   disabled: PropTypes.bool,
+  showScore: PropTypes.bool,
 };
 
 export default Top3Card;
