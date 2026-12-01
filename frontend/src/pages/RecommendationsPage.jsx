@@ -2,23 +2,23 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { EyeOff, Gamepad2, PawPrint, RotateCcw, SearchX } from 'lucide-react';
-import { Button, Card, Skeleton } from '../components/ui';
+import { Button, Skeleton } from '../components/ui';
 import EmptyState from '../components/EmptyState';
-import GameMascot from '../components/GameMascot';
 import { TYPE_ICONS } from '../components/PetTypeCard';
 import Top3Card from '../components/Top3Card';
 import { petTypes } from '../data/matchGameQuestions';
 import { aiService, errorMessage } from '../services/aiService';
 
 // Top 3 推薦與回饋（T15）：按「不適合」時用回應的 items 直接換掉卡片，不重新整理頁面。
-// 沒玩過配對遊戲（T10）時先請使用者玩遊戲：遊戲是填配對欄位的主要方式，沒玩過的推薦沒有依據
+// 沒玩過配對遊戲（T10）時照樣顯示推薦，但只依使用者填過的資料做硬條件篩選，不顯示分數與名次，
+// 最上面提示去玩遊戲（2026-12-01，原本先擋一張「先陪我玩個小遊戲吧！」卡片）
 const RecommendationsPage = () => {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [status, setStatus] = useState('loading'); // loading | ready | error
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false); // 送出回饋期間停用所有卡片的按鈕，避免連點送出兩次
-  const [gate, setGate] = useState('checking'); // checking | needs-game | open
+  const [played, setPlayed] = useState(true); // 讀不到配對檔案時當成玩過，照舊顯示分數
   const [petType, setPetType] = useState(null);
 
   const load = useCallback(async () => {
@@ -38,27 +38,18 @@ const RecommendationsPage = () => {
       try {
         const profile = (await aiService.getProfile()).data?.data;
         if (cancelled) return;
-        if (profile && !profile.gameProfile) {
-          setGate('needs-game');
-          return;
-        }
+        setPlayed(!profile || Boolean(profile.gameProfile));
         setPetType(profile?.gameProfile?.petType || null);
       } catch {
         // 讀不到配對檔案時不擋，照常顯示推薦，主線不中斷
       }
       if (cancelled) return;
-      setGate('open');
       load();
     })();
     return () => {
       cancelled = true;
     };
   }, [load]);
-
-  const skipGame = () => {
-    setGate('open');
-    load();
-  };
 
   const dislike = async (pet) => {
     if (busy) return;
@@ -105,10 +96,27 @@ const RecommendationsPage = () => {
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        {!played && (
+          <div className="mb-6 flex flex-col gap-3 rounded-lg border border-primary-200 bg-primary-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <Gamepad2 className="mt-0.5 h-5 w-5 shrink-0 text-primary-600" aria-hidden="true" />
+              <div>
+                <p className="font-semibold text-gray-900">還沒有玩配對小遊戲？</p>
+                <p className="text-sm text-gray-700">目前只依你填過的資料排除不適合的毛孩，還沒有配對分數。玩過之後，推薦會依合適程度排序並顯示分數。</p>
+              </div>
+            </div>
+            <Button onClick={() => navigate('/match-game', { state: { start: true } })} className="shrink-0 self-start sm:self-center">
+              去玩配對遊戲
+            </Button>
+          </div>
+        )}
+
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">為你推薦的 3 隻毛孩</h1>
-            <p className="mt-1 text-gray-600">依你的配對檔案排序；按「不適合」會換一批，並降低相似動物的排序</p>
+            <p className="mt-1 text-gray-600">
+              {played ? '依你的配對檔案排序；' : ''}按「不適合」會換一批，並降低相似動物的排序
+            </p>
             {typeLabel && (
               <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary-50 px-3 py-1 text-sm font-medium text-primary-700">
                 <TypeIcon className="h-4 w-4" aria-hidden="true" />
@@ -116,7 +124,7 @@ const RecommendationsPage = () => {
               </p>
             )}
           </div>
-          {gate !== 'needs-game' && (
+          {played && (
             <Button variant="outline" onClick={() => navigate('/match-game')} className="inline-flex items-center gap-2 self-start">
               <Gamepad2 className="w-4 h-4" aria-hidden="true" />
               玩配對遊戲讓推薦更準
@@ -124,32 +132,7 @@ const RecommendationsPage = () => {
           )}
         </div>
 
-        {gate === 'needs-game' && (
-          <div className="mx-auto max-w-2xl">
-            <Card>
-              <GameMascot size="lg">
-                <h2 className="text-lg font-semibold text-gray-900">先陪我玩個小遊戲吧！</h2>
-                <p className="mt-1 text-gray-700">
-                  你還沒玩過配對小遊戲。回答幾個生活小問題，我才知道哪幾隻毛孩跟你最合拍。
-                </p>
-              </GameMascot>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <Button
-                  size="lg"
-                  onClick={() => navigate('/match-game', { state: { start: true } })}
-                  className="inline-flex items-center justify-center gap-2"
-                >
-                  <Gamepad2 className="h-5 w-5" aria-hidden="true" />
-                  開始配對遊戲
-                </Button>
-                <Button size="lg" variant="ghost" onClick={skipGame}>先看推薦</Button>
-              </div>
-              <p className="mt-3 text-sm text-gray-600">不玩也可以先看，推薦會依你在個人檔案填的資料排序。</p>
-            </Card>
-          </div>
-        )}
-
-        {gate !== 'needs-game' && status === 'loading' && (
+        {status === 'loading' && (
           <div className="grid gap-6 md:grid-cols-3" role="status" aria-label="載入中">
             {[0, 1, 2].map((i) => <Skeleton key={i} variant="rect" height="28rem" />)}
           </div>
@@ -179,7 +162,8 @@ const RecommendationsPage = () => {
             {items.length > 0 ? (
               <div className="grid gap-6 md:grid-cols-3">
                 {items.map((item, i) => (
-                  <Top3Card key={item.pet._id} item={item} rank={i + 1} onLike={like} onDislike={dislike} disabled={busy} />
+                  <Top3Card key={item.pet._id} item={item} rank={played ? i + 1 : undefined} showScore={played}
+                    onLike={like} onDislike={dislike} disabled={busy} />
                 ))}
               </div>
             ) : (
