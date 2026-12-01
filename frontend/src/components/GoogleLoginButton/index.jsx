@@ -1,6 +1,7 @@
 ﻿import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../services/auth';
+import { userErrorMessage } from '../../utils/errorMessage';
 
 const CLIENT_ID = import.meta.env.REACT_APP_GOOGLE_CLIENT_ID;
 // 沒設定 Google 用戶端 ID 時不顯示按鈕（原本用佔位字串，按了只會出錯）
@@ -75,7 +76,7 @@ const GoogleLoginButton = ({ onSuccess, onError, text = 'signin_with' }) => {
     } catch (error) {
       console.error('Google 登入處理失敗:', error);
       if (onError) {
-        onError(error.message || 'Google 登入失敗');
+        onError(userErrorMessage(error, 'Google 登入失敗'));
       }
     }
   };

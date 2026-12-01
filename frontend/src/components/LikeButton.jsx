@@ -3,6 +3,7 @@ import { Heart } from 'lucide-react';
 import { useMutation, useQueryClient } from 'react-query';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../services/auth';
+import { userErrorMessage } from '../utils/errorMessage';
 
 const LikeButton = ({ postId, initialLiked = false, initialCount = 0, showCount = true }) => {
   const { isAuthenticated } = useAuth();
@@ -66,7 +67,7 @@ const LikeButton = ({ postId, initialLiked = false, initialCount = 0, showCount 
         if (context?.previousCount !== undefined) {
           setCount(context.previousCount);
         }
-        toast.error(error.message || '操作失敗，請稍後再試');
+        toast.error(userErrorMessage(error, '操作失敗，請稍後再試'));
       }
     }
   );

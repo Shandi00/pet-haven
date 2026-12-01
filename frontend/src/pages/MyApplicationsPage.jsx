@@ -9,6 +9,7 @@ import { useQueryClient } from 'react-query';
 import { motion } from 'framer-motion';
 import { Button, Modal } from '../components/ui';
 import { speciesLabel } from '../utils/petFormData';
+import { userErrorMessage } from '../utils/errorMessage';
 
 // 狀態分頁；值和後端 status 一致，由後端 ?status= 篩選
 const STATUS_TABS = [
@@ -99,7 +100,7 @@ const MyApplicationsPage = () => {
 
     } catch (e) {
       console.error('取消申請失敗:', e);
-      toast.error(e.message || '取消申請失敗');
+      toast.error(userErrorMessage(e, '取消申請失敗'));
     } finally {
       setCancelingId(null);
     }

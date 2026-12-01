@@ -5,6 +5,7 @@ import { toast } from 'react-hot-toast';
 import { useAuth } from '../services/auth';
 import CommentForm from './CommentForm';
 import CommentItem from './CommentItem';
+import { userErrorMessage } from '../utils/errorMessage';
 
 const CommentSection = ({ postId }) => {
   const { isAuthenticated } = useAuth();
@@ -54,7 +55,7 @@ const CommentSection = ({ postId }) => {
         queryClient.invalidateQueries(['post', postId]);
       },
       onError: (error) => {
-        toast.error(error.message || '發布失敗，請稍後再試');
+        toast.error(userErrorMessage(error, '發布失敗，請稍後再試'));
       }
     }
   );

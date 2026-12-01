@@ -6,6 +6,7 @@ import { toast } from 'react-hot-toast';
 import { Save, X, Send, Clock } from 'lucide-react';
 import useInterval from '../hooks/useInterval';
 import useLocalStorage from '../hooks/useLocalStorage';
+import { userErrorMessage } from '../utils/errorMessage';
 
 const CreatePostPage = () => {
   const navigate = useNavigate();
@@ -177,7 +178,7 @@ const CreatePostPage = () => {
         }, 500);
       },
       onError: (error) => {
-        toast.error(error.message || '發布失敗，請稍後再試');
+        toast.error(userErrorMessage(error, '發布失敗，請稍後再試'));
       }
     }
   );

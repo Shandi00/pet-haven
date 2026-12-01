@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from 'react-query';
 import toast from 'react-hot-toast';
+import { userErrorMessage } from '../utils/errorMessage';
 
 const MyPetsPage = () => {
   const navigate = useNavigate();
@@ -35,7 +36,7 @@ const MyPetsPage = () => {
     {
       keepPreviousData: true,
       onError: (error) => {
-        toast.error(error.message);
+        toast.error(userErrorMessage(error, '載入失敗，請稍後再試'));
       }
     }
   );
@@ -65,7 +66,7 @@ const MyPetsPage = () => {
       toast.success('已刪除寵物資訊');
       refetch();
     } catch (error) {
-      toast.error(error.message);
+      toast.error(userErrorMessage(error, '刪除失敗，請稍後再試'));
     }
   };
 
@@ -100,7 +101,7 @@ const MyPetsPage = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <p className="text-red-600 mb-4">載入失敗: {error.message}</p>
+          <p className="text-red-600 mb-4">{userErrorMessage(error, '載入失敗，請稍後再試')}</p>
           <button
             onClick={() => refetch()}
             className="btn-primary"

@@ -5,10 +5,10 @@ import React from 'react';
  * 用於顯示錯誤訊息的友善介面
  * 
  * @param {Object} props
- * @param {Error} props.error - 錯誤物件
+ * 錯誤內容與堆疊只記在 console（App.jsx 的 onError），不顯示在畫面上
  * @param {Function} props.resetErrorBoundary - 重置錯誤邊界的函數
  */
-function ErrorFallback({ error, resetErrorBoundary }) {
+function ErrorFallback({ resetErrorBoundary }) {
   const handleGoHome = () => {
     try {
       window.location.href = '/';
@@ -50,28 +50,6 @@ function ErrorFallback({ error, resetErrorBoundary }) {
         <p className="text-gray-600 text-center mb-6">
           很抱歉,頁面遇到了一些技術問題。我們已經記錄了這個錯誤,會盡快修復。
         </p>
-
-        {/* 錯誤詳情 (僅開發環境顯示) */}
-        {import.meta.env.MODE === 'development' && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-            <p className="text-sm font-semibold text-red-800 mb-2">
-              錯誤詳情 (僅開發環境顯示):
-            </p>
-            <p className="text-sm text-red-700 font-mono break-all">
-              {error.message}
-            </p>
-            {error.stack && (
-              <details className="mt-2">
-                <summary className="text-sm text-red-700 cursor-pointer hover:text-red-800">
-                  查看完整堆疊追蹤
-                </summary>
-                <pre className="mt-2 text-xs text-red-600 overflow-x-auto whitespace-pre-wrap">
-                  {error.stack}
-                </pre>
-              </details>
-            )}
-          </div>
-        )}
 
         {/* 操作按鈕 */}
         <div className="flex flex-col sm:flex-row gap-4 justify-center">

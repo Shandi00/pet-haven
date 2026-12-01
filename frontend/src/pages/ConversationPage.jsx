@@ -5,6 +5,7 @@ import { ArrowLeft, Send, Check, CheckCheck } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../services/auth';
 import { displayName } from '../utils/displayName';
+import { userErrorMessage } from '../utils/errorMessage';
 
 const ConversationPage = () => {
   const { userId } = useParams();
@@ -82,7 +83,7 @@ const ConversationPage = () => {
         queryClient.invalidateQueries(['conversations']);
       },
       onError: (error) => {
-        toast.error(error.message || '發送失敗');
+        toast.error(userErrorMessage(error, '發送失敗'));
       },
       onSettled: () => {
         setIsSending(false);

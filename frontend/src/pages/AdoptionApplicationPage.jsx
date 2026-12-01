@@ -6,6 +6,7 @@ import { useAuth } from '../services/auth';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Send, User, Home, Briefcase, Heart } from 'lucide-react';
 import { speciesLabel } from '../utils/petFormData';
+import { userErrorMessage } from '../utils/errorMessage';
 
 const AdoptionApplicationPage = () => {
   const { petId } = useParams();
@@ -130,9 +131,8 @@ const AdoptionApplicationPage = () => {
         // log full error for debugging
         // eslint-disable-next-line no-console
         console.error('Adoption apply error response:', errorBody || `(status ${response.status} ${response.statusText})`);
-        // include full server JSON in thrown Error so UI and console will show it
-        const errText = errorBody ? JSON.stringify(errorBody) : `${response.status} ${response.statusText}`;
-        throw new Error(errText);
+        // 完整的回應只記在 console；畫面只顯示後端給使用者看的訊息
+        throw new Error(errorBody?.message || errorBody?.error || '提交失敗，請稍後再試');
       }
 
       return response.json();
@@ -149,7 +149,7 @@ const AdoptionApplicationPage = () => {
         // show summarized message and log full Error
         // eslint-disable-next-line no-console
         console.error('Submit mutation error object:', error);
-        toast.error(error.message || '提交失敗，請稍後再試');
+        toast.error(userErrorMessage(error, '提交失敗，請稍後再試'));
       }
     }
   );

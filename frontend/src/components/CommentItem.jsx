@@ -4,6 +4,7 @@ import { Heart, CornerDownRight, Edit2, Trash2, MoreVertical } from 'lucide-reac
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../services/auth';
 import CommentForm from './CommentForm';
+import { userErrorMessage } from '../utils/errorMessage';
 
 const CommentItem = ({ comment, postId, isReply = false }) => {
   const { user, isAuthenticated } = useAuth();
@@ -61,7 +62,7 @@ const CommentItem = ({ comment, postId, isReply = false }) => {
         queryClient.invalidateQueries(['comments', postId]);
       },
       onError: (error) => {
-        toast.error(error.message || '回覆失敗');
+        toast.error(userErrorMessage(error, '回覆失敗'));
       }
     }
   );
@@ -93,7 +94,7 @@ const CommentItem = ({ comment, postId, isReply = false }) => {
         queryClient.invalidateQueries(['replies', comment.parentComment]);
       },
       onError: (error) => {
-        toast.error(error.message || '編輯失敗');
+        toast.error(userErrorMessage(error, '編輯失敗'));
       }
     }
   );
@@ -122,7 +123,7 @@ const CommentItem = ({ comment, postId, isReply = false }) => {
         queryClient.invalidateQueries(['replies', comment.parentComment]);
       },
       onError: (error) => {
-        toast.error(error.message || '刪除失敗');
+        toast.error(userErrorMessage(error, '刪除失敗'));
       }
     }
   );
@@ -159,7 +160,7 @@ const CommentItem = ({ comment, postId, isReply = false }) => {
         // 回滾
         setLiked(liked);
         setLikesCount(likesCount);
-        toast.error(error.message || '操作失敗');
+        toast.error(userErrorMessage(error, '操作失敗'));
       }
     }
   );

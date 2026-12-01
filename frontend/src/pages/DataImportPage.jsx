@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Pagination } from '../components/ui';
+import { userErrorMessage } from '../utils/errorMessage';
 
 const DataImportPage = () => {
   const [activeTab, setActiveTab] = useState('animals'); // 'animals' or 'shops'
@@ -83,7 +84,7 @@ const DataImportPage = () => {
       }
     } catch (error) {
       console.error('載入動物資料失敗:', error);
-      toast.error('載入動物資料失敗: ' + error.message);
+      toast.error('載入動物資料失敗：' + userErrorMessage(error, '請稍後再試'));
     } finally {
       setLoading(false);
     }
@@ -179,7 +180,7 @@ const DataImportPage = () => {
       }
     } catch (error) {
       console.error('載入寵物業資料失敗:', error);
-      toast.error('載入寵物業資料失敗: ' + error.message);
+      toast.error('載入寵物業資料失敗：' + userErrorMessage(error, '請稍後再試'));
     } finally {
       setLoading(false);
     }
@@ -222,7 +223,7 @@ const DataImportPage = () => {
       }
     } catch (error) {
       console.error('匯入失敗:', error);
-      toast.error('匯入失敗: ' + error.message);
+      toast.error('匯入失敗：' + userErrorMessage(error, '請稍後再試'));
     } finally {
       setImporting(false);
     }
