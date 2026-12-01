@@ -2,6 +2,7 @@
 // 「答案經對照表寫入既有 PUT /matching/profile/*；不同答案會改變推薦排序」）。
 // 需要前後端都在執行，且已跑過 `npm run seed`。每次新註冊一個認養者，不動到固定測資。
 const { test, expect, request: pwRequest } = require('@playwright/test');
+const { answerGame } = require('./helpers/game');
 
 const API = 'http://localhost:5000/api/';
 const stamp = Date.now();
@@ -17,14 +18,11 @@ let api;
 let token;
 const auth = () => ({ headers: { Authorization: `Bearer ${token}` } });
 
-// 按 startButton（開場的「開始遊戲」或結果頁的「再玩一次」）玩完 8 題，每題都選第 optionIndex 個選項（0 = A、1 = B）
+// 按 startButton（開場的「開始遊戲」或結果頁的「再玩一次」）玩完，正式 8 題都選第 optionIndex 個選項（0 = A、1 = B）
 // 用頁面上的按鈕開始，不用 page.goto：登入轉址後立刻重新載入，測試裡曾回到登入頁（手動重新整理正常，不是網站問題）
 async function playGame(page, startButton, optionIndex) {
   await page.getByRole('button', { name: startButton }).click();
-  for (let i = 1; i <= 8; i += 1) {
-    await expect(page.getByText(`第 ${i} 題／共 8 題`)).toBeVisible();
-    await page.getByRole('group').getByRole('button').nth(optionIndex).click();
-  }
+  return answerGame(page, optionIndex);
 }
 
 async function top3() {
@@ -55,7 +53,8 @@ test.describe('配對小遊戲寫入配對檔案（T18）', () => {
     await page.locator('button[type="submit"]').filter({ hasText: '登入' }).click();
     await page.waitForURL('**/match-game', { timeout: 20000 });
 
-    await playGame(page, '開始遊戲', 0);
+    // 新帳號偏好都沒填：8 題前面補問物種、體型、年齡、個性 4 題
+    expect(await playGame(page, '開始遊戲', 0)).toBe(12);
     await expect(page.getByRole('heading', { name: '戶外冒險型' })).toBeVisible({ timeout: 15000 });
 
     // 對照表（docs/features/配對遊戲題目對照表.md）：每題 A 的效果

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useQuery, useMutation, useQueryClient } from 'react-query';
+import { useQuery } from 'react-query';
 import { 
   Heart, 
   Search, 
@@ -20,9 +20,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { petAPI, generalAPI, postAPI } from '../services/api';
-import { toast } from 'react-hot-toast';
 import api from '../services/api';
-import RecommendationSection from '../components/RecommendationSection';
 
 const HomePage = () => {
   const [featuredPets, setFeaturedPets] = useState([]);
@@ -37,44 +35,6 @@ const HomePage = () => {
   const [loading, setLoading] = useState(true);
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
   
-  // Story 1.2: 檢查使用者登入狀態
-  const isAuthenticated = !!localStorage.getItem('token');
-  const queryClient = useQueryClient();
-  
-  // Story 1.2: 取得推薦寵物
-  const { 
-    data: recommendationsData, 
-    isLoading: isLoadingRecommendations,
-    refetch: refetchRecommendations
-  } = useQuery(
-    'recommendations',
-    () => generalAPI.getRecommendations({ limit: 8 }),
-    {
-      enabled: isAuthenticated, // 僅登入使用者啟用推薦
-      select: (response) => response.data,
-      staleTime: 60 * 60 * 1000, // 1 小時
-      retry: 1, // 失敗只重試一次
-      onError: () => {
-        // 靜默處理錯誤，不顯示訊息
-      }
-    }
-  );
-  
-  // Story 1.2: 重新整理推薦
-  const refreshMutation = useMutation(
-    () => generalAPI.refreshRecommendations(),
-    {
-      onSuccess: () => {
-        refetchRecommendations();
-        toast.success('推薦已更新！');
-      },
-      onError: (error) => {
-        // 靜默處理錯誤
-        console.warn('更新推薦失敗:', error);
-      }
-    }
-  );
-
   // 從社群貼文抓取領養故事（若無則使用靜態範例）
   const { data: adoptionStoriesData, isLoading: isLoadingStories } = useQuery(
     ['adoptionStories'],
@@ -464,17 +424,6 @@ const HomePage = () => {
           </div>
         </div>
       </section>
-
-      {/* Story 1.2: 個人化推薦區塊 (僅登入使用者) */}
-      {isAuthenticated && (
-        <RecommendationSection
-          recommendations={recommendationsData?.recommendations || []}
-          isLoading={isLoadingRecommendations}
-          hasPreferences={recommendationsData?.hasPreferences}
-          onRefresh={() => refreshMutation.mutate()}
-          isRefreshing={refreshMutation.isLoading}
-        />
-      )}
 
       {/* 推薦寵物 */}
       <section className="py-20 bg-gray-50">

@@ -7,7 +7,7 @@ import GameMascot from '../components/GameMascot';
 import PetTypeCard, { TYPE_ICONS } from '../components/PetTypeCard';
 import { petTypes, questions } from '../data/matchGameQuestions';
 import { displayFor } from '../data/matchGameDisplay';
-import { computeGameResult } from '../utils/matchGame';
+import { computeGameResult, computePreferences, missingPreferenceQuestions } from '../utils/matchGame';
 import { matchingAPI } from '../services/api';
 import { aiService } from '../services/aiService';
 
@@ -19,7 +19,7 @@ export const MIN_ANALYZE_MS = 1200;
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// 8 個腳印當進度：答過的填滿、目前這題是外框、還沒到的是灰色；左右交錯像一路走過來
+// 每題一個腳印當進度：答過的填滿、目前這題是外框、還沒到的是灰色；左右交錯像一路走過來
 const PawTrail = ({ total, done, current }) => (
   <div
     role="progressbar"
@@ -27,7 +27,7 @@ const PawTrail = ({ total, done, current }) => (
     aria-valuemax={total}
     aria-valuenow={current + 1}
     aria-label={`第 ${current + 1} 題，共 ${total} 題`}
-    className="mt-3 mb-6 flex items-center gap-2.5"
+    className="mt-3 mb-6 flex flex-wrap items-center gap-2.5"
   >
     {Array.from({ length: total }, (_, i) => (
       <span key={i} className={`inline-flex ${i % 2 ? 'translate-y-1 rotate-12' : '-translate-y-1 -rotate-12'}`}>
@@ -46,7 +46,9 @@ const MatchGamePage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   // 從推薦頁「開始配對遊戲」或結果頁「再玩一次」進來時直接開始，不再看一次開場
-  const [status, setStatus] = useState(location.state?.start ? 'playing' : 'intro'); // intro | playing | saving | error | done
+  const [status, setStatus] = useState(location.state?.start ? 'loading' : 'intro'); // intro | loading | playing | saving | error | done
+  // 偏好（recommendationProfile）沒填的欄位，補問題目插在 8 題前面，畫面上和正式題目一樣（設計見 docs/superpowers/specs/2026-12-01-遊戲補問偏好-design.md）
+  const [gameQuestions, setGameQuestions] = useState(questions);
   const [step, setStep] = useState(0); // 目前第幾題，從 0 開始
   const [answers, setAnswers] = useState({}); // { q1: 'A', ... }；只存在 state，離開頁面就清空
   const [pending, setPending] = useState(null); // 剛選的選項，換題前顯示打勾與回應
@@ -55,6 +57,32 @@ const MatchGamePage = () => {
   const timerRef = useRef(null);
 
   useEffect(() => () => clearTimeout(timerRef.current), []);
+
+  // 每次開始（含再玩一次）都重新讀配對檔案決定要不要補問；讀不到就照常玩 8 題，不擋遊戲
+  const start = async () => {
+    clearTimeout(timerRef.current);
+    setStep(0);
+    setAnswers({});
+    setPending(null);
+    setPetType(null);
+    setErrorMessage('');
+    setStatus('loading');
+    let extra = [];
+    try {
+      const profile = (await matchingAPI.getProfile()).data?.data;
+      if (profile) extra = missingPreferenceQuestions(profile.recommendationProfile);
+    } catch {
+      // 不補問
+    }
+    setGameQuestions([...extra, ...questions]);
+    setStatus('playing');
+  };
+
+  useEffect(() => {
+    if (location.state?.start) start();
+    // 只在進頁面時開始一次
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // 先用三支既有 API 寫入配對欄位，再保存原始答案與毛孩類型（契約 §1）
   const save = async (finalAnswers) => {
@@ -73,6 +101,12 @@ const MatchGamePage = () => {
       await matchingAPI.updateLifestyleProfile({ ...current.lifestyleProfile, ...result.lifestyle });
       await matchingAPI.updateExperienceProfile({ ...current.experienceProfile, ...result.experience });
       await matchingAPI.updateEnvironmentProfile({ ...current.environmentProfile, ...result.environment });
+      const prefQuestions = gameQuestions.filter((q) => q.field);
+      if (prefQuestions.length) {
+        await matchingAPI.updatePreferences({
+          ...current.recommendationProfile, ...computePreferences(prefQuestions, finalAnswers),
+        });
+      }
       await aiService.saveGameResult({ answers: answerList, petType: result.petType });
       const left = MIN_ANALYZE_MS - (Date.now() - started);
       if (left > 0) await wait(left);
@@ -86,13 +120,13 @@ const MatchGamePage = () => {
 
   const choose = (optionId) => {
     if (pending) return;
-    const question = questions[step];
+    const question = gameQuestions[step];
     const next = { ...answers, [question.id]: optionId };
     setAnswers(next);
     setPending(optionId);
     timerRef.current = setTimeout(() => {
       setPending(null);
-      if (step < questions.length - 1) {
+      if (step < gameQuestions.length - 1) {
         setStep(step + 1);
       } else {
         save(next);
@@ -100,17 +134,7 @@ const MatchGamePage = () => {
     }, ADVANCE_MS);
   };
 
-  const restart = () => {
-    clearTimeout(timerRef.current);
-    setStep(0);
-    setAnswers({});
-    setPending(null);
-    setPetType(null);
-    setErrorMessage('');
-    setStatus('playing');
-  };
-
-  const question = questions[step];
+  const question = gameQuestions[step];
   const reaction = pending ? displayFor(question.id, pending).reaction : '';
 
   return (
@@ -123,7 +147,7 @@ const MatchGamePage = () => {
             <GameMascot size="lg">
               <p className="text-lg font-semibold">嗨！我來幫你找最合拍的毛孩</p>
               <p className="mt-1 text-gray-700">
-                回答 {questions.length} 個生活小問題，大約 1 分鐘，就知道你適合哪一型的毛孩。
+                回答幾個生活小問題，大約 1 分鐘，就知道你適合哪一型的毛孩。
               </p>
             </GameMascot>
             <p className="mt-8 text-sm font-medium text-gray-700">你會是這三型的哪一型？</p>
@@ -141,10 +165,16 @@ const MatchGamePage = () => {
               })}
             </ul>
             <p className="mt-8 text-sm text-gray-600">答案會更新你的配對檔案，推薦的毛孩也會跟著改變。</p>
-            <Button size="lg" onClick={restart} className="mt-4 inline-flex w-full items-center justify-center gap-2 sm:w-auto">
+            <Button size="lg" onClick={start} className="mt-4 inline-flex w-full items-center justify-center gap-2 sm:w-auto">
               <PawPrint className="h-5 w-5" aria-hidden="true" />
               開始遊戲
             </Button>
+          </Card>
+        )}
+
+        {status === 'loading' && (
+          <Card>
+            <p role="status" className="py-8 text-center text-gray-600">小狗正在準備題目…</p>
           </Card>
         )}
 
@@ -166,10 +196,10 @@ const MatchGamePage = () => {
                 <span />
               )}
               <span className="text-sm text-gray-600">
-                第 {step + 1} 題／共 {questions.length} 題
+                第 {step + 1} 題／共 {gameQuestions.length} 題
               </span>
             </div>
-            <PawTrail total={questions.length} done={pending ? step + 1 : step} current={step} />
+            <PawTrail total={gameQuestions.length} done={pending ? step + 1 : step} current={step} />
             <div key={question.id} className="motion-safe:animate-slide-up">
               <GameMascot bounceKey={pending ? `${question.id}-${pending}` : question.id}>
                 <h2 id="match-game-question" className="text-lg sm:text-xl font-semibold text-gray-900">
@@ -255,7 +285,7 @@ const MatchGamePage = () => {
                   <RotateCcw className="w-4 h-4" aria-hidden="true" />
                   重試
                 </Button>
-                <Button variant="outline" onClick={restart}>
+                <Button variant="outline" onClick={start}>
                   重新開始
                 </Button>
               </div>
@@ -273,7 +303,7 @@ const MatchGamePage = () => {
               </p>
               <div className="mt-6 flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
                 <Button onClick={() => navigate('/recommendations')}>看推薦</Button>
-                <Button variant="outline" onClick={restart}>
+                <Button variant="outline" onClick={start}>
                   再玩一次
                 </Button>
               </div>
