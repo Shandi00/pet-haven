@@ -130,7 +130,7 @@ const RecommendationsPage = () => {
               <GameMascot size="lg">
                 <h2 className="text-lg font-semibold text-gray-900">先陪我玩個小遊戲吧！</h2>
                 <p className="mt-1 text-gray-700">
-                  你還沒玩過配對小遊戲。回答 8 個生活小問題，我才知道哪幾隻毛孩跟你最合拍。
+                  你還沒玩過配對小遊戲。回答幾個生活小問題，我才知道哪幾隻毛孩跟你最合拍。
                 </p>
               </GameMascot>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">

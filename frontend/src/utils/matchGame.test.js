@@ -1,5 +1,5 @@
-import { computeGameResult } from './matchGame';
-import { questions, petTypes } from '../data/matchGameQuestions';
+import { computeGameResult, computePreferences, missingPreferenceQuestions } from './matchGame';
+import { questions, petTypes, preferenceQuestions } from '../data/matchGameQuestions';
 
 // 用 8 個字母表示 q1 到 q8 的選項，例如 'CCCBBBAB'
 // （q5 到 q8 只有 A、B 兩個選項，不能每題都選 C）
@@ -56,4 +56,29 @@ test('同一個欄位被多題影響時，以後面的題目為準', () => {
 test('沒有答完所有題目或選了不存在的選項時丟出錯誤', () => {
   expect(() => computeGameResult(questions, answer('AAAAAAAA').slice(1))).toThrow('尚未完成所有題目');
   expect(() => computeGameResult(questions, answer('CCCCCCCC'))).toThrow('尚未完成所有題目'); // q5 沒有 C
+});
+
+describe('補問偏好（2026-12-01）', () => {
+  test('偏好沒填時補問 4 題，已填的欄位不再問', () => {
+    expect(missingPreferenceQuestions(undefined).map((q) => q.id)).toEqual(['p1', 'p2', 'p3', 'p4']);
+    expect(missingPreferenceQuestions({ species: ['dog'], sizes: [] }).map((q) => q.id)).toEqual(['p2', 'p3', 'p4']);
+    expect(missingPreferenceQuestions({
+      species: ['dog'], sizes: ['small'], ageCategories: ['adult'], personality: ['calm'],
+    })).toEqual([]);
+  });
+
+  test('答案轉成 recommendationProfile 欄位，「都可以」是空陣列', () => {
+    expect(computePreferences(preferenceQuestions, { p1: 'C', p2: 'C', p3: 'D', p4: 'B' })).toEqual({
+      species: [], sizes: ['large', 'extra-large'], ageCategories: [], personality: ['calm'],
+    });
+    expect(computePreferences(preferenceQuestions.slice(1, 2), { p2: 'A' })).toEqual({ sizes: ['small'] });
+  });
+
+  test('每題最後一個選項都是「都可以」', () => {
+    for (const q of preferenceQuestions) {
+      const last = q.options[q.options.length - 1];
+      expect(last.label, q.id).toBe('都可以');
+      expect(last.value, q.id).toEqual([]);
+    }
+  });
 });
