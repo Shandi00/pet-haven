@@ -1,4 +1,4 @@
-import { appendGoodWith, pickPhotos, speciesLabel } from './petFormData';
+import { appendCareFields, appendGoodWith, pickPhotos, speciesLabel } from './petFormData';
 
 const file = (name, type, mb) => {
   const f = new File(['x'], name, { type });
@@ -57,4 +57,17 @@ test('物種代碼轉中文，不認得的原樣顯示（T07 問題 D）', () =>
   expect(speciesLabel('guinea-pig')).toBe('天竺鼠');
   expect(speciesLabel('dragon')).toBe('dragon');
   expect(speciesLabel(undefined)).toBe('');
+});
+
+test('照顧需求：未填送空字串（後端存成 null），特殊需求去掉空白行後用 JSON 陣列送出', () => {
+  const fd = new FormData();
+  appendCareFields(fd, { timeCommitment: 'high', careLevel: null }, ['需要低脂飲食', '  ', ' 每天梳毛 ']);
+  expect(fd.get('careRequirements[timeCommitment]')).toBe('high');
+  expect(fd.get('careRequirements[careLevel]')).toBe('');
+  expect(JSON.parse(fd.get('personalitySpecialNeeds'))).toEqual(['需要低脂飲食', '每天梳毛']);
+
+  const empty = new FormData();
+  appendCareFields(empty, undefined, undefined);
+  expect(empty.get('careRequirements[timeCommitment]')).toBe('');
+  expect(empty.get('personalitySpecialNeeds')).toBe('[]');
 });

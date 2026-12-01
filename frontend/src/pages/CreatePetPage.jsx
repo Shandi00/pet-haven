@@ -4,9 +4,10 @@ import { useMutation } from 'react-query';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Upload, X } from 'lucide-react';
 import {
-  appendGoodWith, GOOD_WITH_FIELDS, GOOD_WITH_STATE, GOOD_WITH_VALUE, PHOTO_ACCEPT, PHOTO_HINT, PHOTO_MAX_COUNT, pickPhotos,
+  appendCareFields, appendGoodWith, GOOD_WITH_FIELDS, GOOD_WITH_STATE, GOOD_WITH_VALUE, PHOTO_ACCEPT, PHOTO_HINT, PHOTO_MAX_COUNT, pickPhotos,
 } from '../utils/petFormData';
 import PetTraitPicker from '../components/PetTraitPicker';
+import PetCareFields from '../components/PetCareFields';
 
 const CreatePetPage = () => {
   const navigate = useNavigate();
@@ -25,8 +26,10 @@ const CreatePetPage = () => {
     personality: { 
       traits: [], 
       activityLevel: 'moderate',
-      goodWith: { children: null, otherPets: null, strangers: null }
+      goodWith: { children: null, otherPets: null, strangers: null },
+      specialNeeds: [],
     },
+    careRequirements: { timeCommitment: null, careLevel: null },
     healthStatus: { vaccinated: false, spayed: false, microchipped: false },
     shelterInfo: {
       source: 'owner-surrender',
@@ -85,6 +88,8 @@ const CreatePetPage = () => {
       
       // personalityTraits 使用 JSON 字串
       formDataToSend.append('personalityTraits', JSON.stringify(petData.personality.traits || []));
+      // 陪伴時間、照顧難度、特殊需求（Top 3 計分會用到）
+      appendCareFields(formDataToSend, petData.careRequirements, petData.personality.specialNeeds);
 
       console.log('Sending pet data:', { 
         name: petData.name,
@@ -315,6 +320,13 @@ const CreatePetPage = () => {
               </div>
             ))}
           </div>
+
+          {/* 陪伴時間、照顧難度、特殊需求：Top 3 推薦會用到 */}
+          <PetCareFields
+            careRequirements={formData.careRequirements}
+            specialNeeds={formData.personality.specialNeeds}
+            onChange={({ careRequirements, specialNeeds }) => setFormData({...formData, careRequirements, personality: {...formData.personality, specialNeeds}})}
+          />
 
           {/* 詳細描述 */}
           <div>

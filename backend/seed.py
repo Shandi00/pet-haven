@@ -138,6 +138,21 @@ async def remove_demo() -> dict:
     return {"users": users, "posts": posts}
 
 
+async def _fill_care_fields(existing: dict, data: dict) -> None:
+    """2026-12-01 新增陪伴時間、照顧難度、特殊需求前 seed 的寵物沒有這些值：補上，但不覆蓋收容所已經填的。"""
+    fill = {}
+    care = data.get("careRequirements") or {}
+    for key, value in care.items():
+        if value and not (existing.get("careRequirements") or {}).get(key):
+            fill[f"careRequirements.{key}"] = value
+    needs = (data.get("personality") or {}).get("specialNeeds")
+    if needs and not (existing.get("personality") or {}).get("specialNeeds"):
+        fill["personality.specialNeeds"] = needs
+    if fill:
+        await get_db().pets.update_one({"_id": existing["_id"]}, {"$set": fill})
+        print(f"    已補上 {data['name']} 的照顧需求")
+
+
 async def seed(clear: bool = False) -> dict:
     db = get_db()
     custom = get_settings().seed_shelter_password.get_secret_value()
@@ -152,9 +167,11 @@ async def seed(clear: bool = False) -> dict:
     added = skipped = 0
     pets = json.loads((Path(__file__).parent / "app" / "seed_pets.json").read_text(encoding="utf-8"))
     for data in pets:
-        if await db.pets.find_one({"name": data["name"]}, {"_id": 1}):
+        existing = await db.pets.find_one({"name": data["name"]}, {"careRequirements": 1, "personality": 1})
+        if existing:
             print(f"  {data['name']} 已存在,跳過")
             skipped += 1
+            await _fill_care_fields(existing, data)
             continue
         try:
             doc = prepare_new_pet({**data, "createdBy": shelter["_id"]})

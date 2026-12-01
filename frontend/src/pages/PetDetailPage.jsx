@@ -5,7 +5,7 @@ import { petAPI, generalAPI } from '../services/api';
 import { useAuth } from '../services/auth';
 import MatchAnalysisPanel from '../components/MatchAnalysisPanel';
 import toast from 'react-hot-toast';
-import { speciesLabel, traitLabel } from '../utils/petFormData';
+import { CARE_LEVEL_SHORT, speciesLabel, TIME_COMMITMENT_SHORT, traitLabel } from '../utils/petFormData';
 import { 
   Heart, 
   MapPin, 
@@ -532,6 +532,22 @@ const PetDetailPage = () => {
                  pet.personality?.activityLevel === 'low' ? '低' : '未知'}
               </span>
             </div>
+            <div className="flex justify-between">
+              <span className="text-gray-600">每天需要的陪伴時間</span>
+              <span className="font-medium text-gray-900">{TIME_COMMITMENT_SHORT[pet.careRequirements?.timeCommitment] || '未知'}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-gray-600">照顧難度</span>
+              <span className="font-medium text-gray-900">{CARE_LEVEL_SHORT[pet.careRequirements?.careLevel] || '未知'}</span>
+            </div>
+            {pet.personality?.specialNeeds?.length > 0 && (
+              <div>
+                <span className="text-gray-600">特殊需求</span>
+                <ul className="mt-1 list-disc pl-5 text-gray-900">
+                  {pet.personality.specialNeeds.map((need) => <li key={need}>{need}</li>)}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
 

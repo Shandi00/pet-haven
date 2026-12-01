@@ -157,12 +157,16 @@ EXPERIENCE_MATRIX = {"none-easy": 100, "none-medium": 60, "none-high": 30, "begi
                      "experienced-high": 100}
 
 
-def calculate_experience_match(pet: dict, user: dict) -> float:
+def calculate_experience_match(pet: dict, user: dict, normalized: bool = False) -> float:
     profile = user.get("experienceProfile") or {}
     level = profile.get("petOwnershipExperience") or "none"
     care_level = (pet.get("careRequirements") or {}).get("careLevel") or "medium"
     score = EXPERIENCE_MATRIX.get(f"{level}-{care_level}") or 50
-    if _list(pet.get("specialNeeds")):
+    needs = _list(pet.get("specialNeeds"))
+    if normalized and not needs:
+        # Pet schema 的特殊需求在 personality.specialNeeds，舊版讀最外層永遠是空的；Top 3 改讀實際位置
+        needs = _list((pet.get("personality") or {}).get("specialNeeds"))
+    if needs:
         if level == "experienced":
             score = min(100, score + 10)
         elif level in ("none", "beginner"):
@@ -170,7 +174,16 @@ def calculate_experience_match(pet: dict, user: dict) -> float:
     return score
 
 
-def calculate_environment_match(pet: dict, user: dict) -> float:
+def _long_haired(pet: dict, normalized: bool) -> bool:
+    breed = pet.get("breed") or ""
+    if "long-hair" in breed:
+        return True
+    # 舊版只比對英文 long-hair，但品種都是中文；Top 3 改看品種或特殊需求裡的「長毛」
+    needs = _list((pet.get("personality") or {}).get("specialNeeds"))
+    return normalized and ("長毛" in breed or any(isinstance(n, str) and "長毛" in n for n in needs))
+
+
+def calculate_environment_match(pet: dict, user: dict, normalized: bool = False) -> float:
     profile = user.get("environmentProfile") or {}
     good_with = (pet.get("personality") or {}).get("goodWith") or {}
     score, deductions = 100, 0
@@ -187,7 +200,7 @@ def calculate_environment_match(pet: dict, user: dict) -> float:
         if "vocal" in traits or "energetic" in traits:
             deductions += 15
     if profile.get("hasAllergies"):
-        if pet.get("species") == "cat" or "long-hair" in (pet.get("breed") or ""):
+        if pet.get("species") == "cat" or _long_haired(pet, normalized):
             deductions += 25
     return max(0, min(110, score - deductions))
 
@@ -288,8 +301,8 @@ def calculate_match(pet: dict, user: dict, normalized: bool = False) -> dict:
     breakdown = {
         "compatibility": (calculate_compatibility_normalized if normalized else calculate_compatibility)(pet, user),
         "lifestyle": calculate_lifestyle_match(pet, user, normalized),
-        "experience": calculate_experience_match(pet, user),
-        "environment": calculate_environment_match(pet, user),
+        "experience": calculate_experience_match(pet, user, normalized),
+        "environment": calculate_environment_match(pet, user, normalized),
     }
     total = calculate_weighted_score(breakdown)
     analysis = generate_analysis(breakdown, pet, user)

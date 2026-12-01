@@ -52,6 +52,37 @@ def test_normalized_compatibility_uses_only_filled_preferences():
     assert match["breakdown"]["compatibility"] == 75 and match["matchScore"] <= 100
 
 
+def test_care_requirements_and_special_needs_change_top3_score():
+    # 陪伴時間（timeCommitment）、照顧難度（careLevel）沿用舊版計分；特殊需求存在 personality.specialNeeds，
+    # 舊版讀最外層 specialNeeds 永遠是空的，Top 3（normalized）改讀 personality 底下（2026-12-01）
+    newbie = {"lifestyleProfile": {"availableTime": "minimal"}, "experienceProfile": {"petOwnershipExperience": "none"}}
+    base = {"size": "medium", "personality": {"activityLevel": "low"}}
+    easy = {**base, "careRequirements": {"timeCommitment": "low", "careLevel": "easy"}}
+    hard = {**base, "careRequirements": {"timeCommitment": "high", "careLevel": "high"}}
+    s = lambda p: calculate_match(p, newbie, normalized=True)["breakdown"]  # noqa: E731
+    assert s(easy)["experience"] == 100 and s(hard)["experience"] == 30
+    assert s(easy)["lifestyle"] > s(hard)["lifestyle"]
+    needs = {**easy, "personality": {**base["personality"], "specialNeeds": ["需要低脂飲食"]}}
+    assert s(needs)["experience"] == 80  # 新手遇到特殊需求扣 20
+    expert = {"experienceProfile": {"petOwnershipExperience": "experienced"}}
+    assert calculate_match(needs, expert, normalized=True)["breakdown"]["experience"] == 90  # 80 + 10
+    # 舊版路徑不變（golden 依賴）：personality.specialNeeds 不影響
+    assert calculate_match(needs, newbie)["breakdown"]["experience"] == 100
+
+
+def test_allergy_deducts_long_haired_pets_by_chinese_breed_or_special_needs():
+    # 舊版在品種找英文 long-hair，我們的品種是中文，永遠比對不到；Top 3 改看品種或特殊需求裡的「長毛」（2026-12-01）
+    allergic = {"environmentProfile": {"hasAllergies": True}}
+    env = lambda p, **kw: calculate_match(p, allergic, **kw)["breakdown"]["environment"]  # noqa: E731
+    short = {"species": "dog", "breed": "柴犬", "personality": {"activityLevel": "low"}}
+    by_breed = {**short, "breed": "長毛臘腸"}
+    by_needs = {**short, "personality": {"activityLevel": "low", "specialNeeds": ["長毛，需要每天梳毛"]}}
+    assert env(short, normalized=True) == 100
+    assert env(by_breed, normalized=True) == 75 and env(by_needs, normalized=True) == 75
+    assert env(by_breed) == 100  # 舊版路徑不變（golden 依賴）
+    assert calculate_match(by_breed, {}, normalized=True)["breakdown"]["environment"] == 100  # 不過敏不扣
+
+
 def test_normalized_lifestyle_uses_pet_activity_level():
     # 動物沒有 careRequirements.exerciseNeeds（schema 從來沒有這欄），Top 3 改用 personality.activityLevel，
     # 否則每隻動物的生活方式分數都一樣（2026-12-01 實測 Top 3 全部 71 分）

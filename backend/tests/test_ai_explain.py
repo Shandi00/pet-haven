@@ -99,7 +99,7 @@ def test_llm_input_only_whitelisted_fields():
     data = ai_explain._llm_input(FULL_PET, PRIVATE_USER)
     assert set(data) == {"pet", "user"}
     assert set(data["pet"]) == {"name", "species", "breed", "ageCategory", "size", "traits", "activityLevel",
-                                "goodWith", "specialNeeds"}
+                                "goodWith", "specialNeeds", "careRequirements"}
     assert set(data["user"]) == {"lifestyleProfile", "experienceProfile", "environmentProfile", "petType"}
     assert set(data["user"]["experienceProfile"]) == {"petOwnershipExperience", "trainingExperience"}
     assert set(data["user"]["environmentProfile"]) == {"hasChildren", "hasOtherPets", "noiseSensitive",

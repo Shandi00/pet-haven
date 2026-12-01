@@ -56,6 +56,11 @@ SCHEMA = {
         "activityLevel": F("str", enum=("low", "moderate", "high"), required=True),
         "specialNeeds": Arr(F("str", trim=True)),
     },
+    # 🆕 2026-12-01：舊版規則配對（advanced_matching）一直讀這兩欄，但 schema 沒有，每隻都拿預設分。null＝未填
+    "careRequirements": {
+        "timeCommitment": F("str", enum=("low", "medium", "high"), default=None),  # 每天需要的陪伴時間
+        "careLevel": F("str", enum=("easy", "medium", "high"), default=None),  # 照顧難度
+    },
     "photos": Arr({
         "url": F("str", required=True), "filename": F("str", required=True),
         "isPrimary": F("bool", default=False),
