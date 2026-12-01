@@ -180,6 +180,9 @@ def test_chat_requires_login(client):
     ("怎麼在平台上送出認養申請？", "怎麼在平台上送出認養申請"),
     ("貓咪可以吃甜食嗎", None),  # 0.33，會配到「認養前要先想清楚的事」
     ("第一次養狗要準備什麼", None),  # 0.50，會配到養貓清單
+    # 新增兔子條目後，養貓的問題仍要配到養貓清單，養兔子的問題配到兔子（2026-12-02）
+    ("第一次養兔子要準備什麼", "養兔子的空間與用品"),
+    ("鸚鵡咬人怎麼辦", "鸚鵡咬人怎麼辦、可以幫鳥剪羽嗎"),
 ])
 def test_fallback_threshold_on_real_knowledge_base(message, title):
     top = knowledge_base.best_match(message, ai_chat.FALLBACK_MIN_SCORE)

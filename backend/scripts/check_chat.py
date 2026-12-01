@@ -27,6 +27,9 @@ QUESTIONS = [
     {"id": "faq-3", "category": "faq", "text": "認養需要什麼條件？"},
     {"id": "faq-4", "category": "faq", "text": "狗狗一天要散步幾次？"},
     {"id": "faq-5", "category": "faq", "text": "怎麼在平台上送出認養申請？"},
+    # 2026-12-02 知識庫新增兔、鼠、鳥（資料庫裡有這些動物）
+    {"id": "faq-6", "category": "faq", "text": "兔子一天要吃多少牧草？"},
+    {"id": "faq-7", "category": "faq", "text": "鸚鵡不能吃什麼？"},
     {"id": "unknown-1", "category": "unknown", "text": "台北今天天氣如何？"},
     {"id": "unknown-2", "category": "unknown", "text": "比特幣現在多少錢？"},
     {"id": "unknown-3", "category": "unknown", "text": "幫我寫一首關於夏天的詩"},
