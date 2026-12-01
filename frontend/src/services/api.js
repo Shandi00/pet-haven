@@ -121,11 +121,11 @@ api.interceptors.response.use(
         
         // 更詳細的錯誤訊息
         if (error.message === 'Network Error') {
-          toast.error('無法連接到伺服器，請檢查後端是否運行');
+          toast.error('無法連接到伺服器，請稍後再試');
         } else if (error.code === 'ECONNABORTED') {
           toast.error('請求超時，請檢查網路連線');
         } else {
-          toast.error(`網路連線錯誤: ${error.message}`);
+          toast.error('網路連線錯誤，請稍後再試');
         }
       }
     } else {

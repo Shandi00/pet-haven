@@ -8,6 +8,7 @@ import {
 } from '../utils/petFormData';
 import PetTraitPicker from '../components/PetTraitPicker';
 import PetCareFields from '../components/PetCareFields';
+import { userErrorMessage, validationDetails } from '../utils/errorMessage';
 
 const CreatePetPage = () => {
   const navigate = useNavigate();
@@ -108,7 +109,7 @@ const CreatePetPage = () => {
       if (!response.ok) {
         const errorData = await response.json();
         console.error('Server error:', errorData);
-        throw new Error(errorData.details || errorData.error || errorData.message || '發布失敗');
+        throw new Error(validationDetails(errorData.details) || errorData.error || errorData.message || '發布失敗');
       }
       return response.json();
     },
@@ -120,7 +121,7 @@ const CreatePetPage = () => {
       },
       onError: (error) => {
         console.error('Create pet error:', error);
-        toast.error(error.message || '發布失敗,請稍後再試');
+        toast.error(userErrorMessage(error, '發布失敗,請稍後再試'));
       }
     }
   );

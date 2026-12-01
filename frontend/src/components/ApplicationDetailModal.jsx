@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { getPetPhotoUrl } from '../utils/imageHelpers';
 import ReviewInsights from './ReviewInsights';
+import { userErrorMessage } from '../utils/errorMessage';
 
 const ApplicationDetailModal = ({ isOpen, onClose, applicationId }) => {
   const queryClient = useQueryClient();
@@ -39,7 +40,7 @@ const ApplicationDetailModal = ({ isOpen, onClose, applicationId }) => {
       onError: (err) => {
         console.error('Application detail fetch error:', err);
         // 只在開發時期用 console，使用者端可用 toast 提示
-        try { window.alert('載入申請詳情失敗: ' + (err.message || 'Unknown')) } catch (e) {}
+        toast.error('載入申請詳情失敗，請稍後再試');
       }
     }
   );
@@ -80,7 +81,7 @@ const ApplicationDetailModal = ({ isOpen, onClose, applicationId }) => {
           const j = JSON.parse(text);
           msg = j.error || j.message || msg;
         } catch (e) {
-          if (text) msg = text;
+          // 不是 JSON（例如伺服器錯誤頁）就用預設訊息，不把原始回應顯示在畫面上
         }
         throw new Error(msg);
       }
@@ -129,7 +130,7 @@ const ApplicationDetailModal = ({ isOpen, onClose, applicationId }) => {
         onClose();
       },
       onError: (error) => {
-        toast.error(error.message || '審核失敗');
+        toast.error(userErrorMessage(error, '審核失敗'));
       }
     }
   );
@@ -449,15 +450,6 @@ const ApplicationDetailModal = ({ isOpen, onClose, applicationId }) => {
 
                 {/* Body */}
                 <div className="px-6 py-4" style={{ maxHeight: '70vh', overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
-                  {import.meta.env.MODE === 'development' && (
-                    <div className="mb-4 p-2 bg-yellow-50 border border-yellow-200 rounded">
-                      <p className="text-xs text-yellow-800">DEBUG (dev only):</p>
-                      <p className="text-xs text-gray-700">currentUser: {user ? `${user._id || user.id} (${user.role})` : 'null'}</p>
-                      <p className="text-xs text-gray-700">application.status: {application?.status}</p>
-                      <p className="text-xs text-gray-700">pet.createdBy: {application?.pet?.createdBy ? (application.pet.createdBy._id ? application.pet.createdBy._id : String(application.pet.createdBy)) : 'n/a'}</p>
-                      <p className="text-xs text-gray-700">canAddNote: {String(Boolean(canAddNote))} (robust: {String(Boolean(canAddNoteRobust))})</p>
-                    </div>
-                  )}
                   {/* 狀態標籤 */}
                   <div className="mb-6">
                     <StatusBadge status={application.status} large />

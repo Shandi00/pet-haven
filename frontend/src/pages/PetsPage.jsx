@@ -294,21 +294,6 @@ const PetsPage = () => {
         <div className="text-center">
           <h2 className="text-2xl font-bold text-gray-900 mb-4">載入失敗</h2>
           <p className="text-gray-600 mb-4">無法載入寵物資料，請稍後再試。</p>
-          <details className="text-left max-w-2xl mx-auto bg-red-50 p-4 rounded-lg">
-            <summary className="cursor-pointer text-red-600 font-semibold mb-2">查看錯誤詳情</summary>
-            <pre className="text-sm text-red-800 overflow-auto">
-              {JSON.stringify(error, null, 2)}
-            </pre>
-            <p className="mt-2 text-sm text-gray-600">
-              錯誤訊息: {error?.message || '未知錯誤'}
-            </p>
-            {error?.response && (
-              <div className="mt-2">
-                <p className="text-sm text-gray-600">HTTP 狀態: {error.response.status}</p>
-                <p className="text-sm text-gray-600">回應: {JSON.stringify(error.response.data)}</p>
-              </div>
-            )}
-          </details>
         </div>
       </div>
     );

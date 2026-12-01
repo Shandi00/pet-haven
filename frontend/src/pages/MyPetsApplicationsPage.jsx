@@ -7,6 +7,7 @@ import { adoptionAPI } from '../services/api';
 import toast from 'react-hot-toast';
 import { CheckCircle, XCircle, Clock, Eye, Home } from 'lucide-react';
 import { Button, Modal, Pagination, Textarea } from '../components/ui';
+import { userErrorMessage } from '../utils/errorMessage';
 
 const PAGE_SIZE = 10;
 const REJECT_REASON_MAX = 200;
@@ -77,7 +78,7 @@ const MyPetsApplicationsPage = () => {
         queryClient.invalidateQueries(['myPetsApplications']);
       },
       onError: (error) => {
-        toast.error(error.message);
+        toast.error(userErrorMessage(error, '審核失敗，請稍後再試'));
       }
     }
   );

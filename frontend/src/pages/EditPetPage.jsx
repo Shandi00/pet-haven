@@ -8,6 +8,7 @@ import {
 } from '../utils/petFormData';
 import PetTraitPicker from '../components/PetTraitPicker';
 import PetCareFields from '../components/PetCareFields';
+import { userErrorMessage, validationDetails } from '../utils/errorMessage';
 
 const EditPetPage = () => {
   const navigate = useNavigate();
@@ -128,7 +129,7 @@ const EditPetPage = () => {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.details || errorData.error || errorData.message || '更新失敗');
+        throw new Error(validationDetails(errorData.details) || errorData.error || errorData.message || '更新失敗');
       }
       
       return response.json();
@@ -139,7 +140,7 @@ const EditPetPage = () => {
         navigate('/my-pets');
       },
       onError: (error) => {
-        toast.error(error.message);
+        toast.error(userErrorMessage(error, '更新失敗，請稍後再試'));
       }
     }
   );

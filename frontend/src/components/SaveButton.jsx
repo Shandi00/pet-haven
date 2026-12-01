@@ -3,6 +3,7 @@ import { Bookmark } from 'lucide-react';
 import { useMutation, useQueryClient } from 'react-query';
 import { toast } from 'react-hot-toast';
 import { useAuth } from '../services/auth';
+import { userErrorMessage } from '../utils/errorMessage';
 
 const SaveButton = ({ postId, initialSaved = false }) => {
   const { isAuthenticated } = useAuth();
@@ -59,7 +60,7 @@ const SaveButton = ({ postId, initialSaved = false }) => {
         if (context?.previousSaved !== undefined) {
           setSaved(context.previousSaved);
         }
-        toast.error(error.message || '操作失敗，請稍後再試');
+        toast.error(userErrorMessage(error, '操作失敗，請稍後再試'));
       }
     }
   );
