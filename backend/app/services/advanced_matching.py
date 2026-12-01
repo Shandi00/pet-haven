@@ -113,16 +113,23 @@ TIME_MATCH = {"minimal-low": 30, "minimal-medium": 15, "minimal-high": 5, "moder
 HOUSING_SCORE = {"apartment": 10, "condo": 15, "townhouse": 20, "house-no-yard": 20, "house-with-yard": 30}
 
 
-def calculate_lifestyle_match(pet: dict, user: dict) -> float:
+PET_ACTIVITY_TO_NEEDS = {"low": "low", "moderate": "medium", "high": "high"}
+
+
+def calculate_lifestyle_match(pet: dict, user: dict, normalized: bool = False) -> float:
     profile = user.get("lifestyleProfile") or {}
     care = pet.get("careRequirements") or {}
+    exercise = care.get("exerciseNeeds")
+    if normalized and not exercise:
+        # Pet schema 沒有 careRequirements，舊版這項每隻都拿預設分；Top 3 改用動物實際有的活動量
+        exercise = PET_ACTIVITY_TO_NEEDS.get((pet.get("personality") or {}).get("activityLevel"))
     score = 0.0
     max_score = 0.0
 
     max_score += 40
-    if profile.get("activityLevel") and care.get("exerciseNeeds"):
+    if profile.get("activityLevel") and exercise:
         # JS 的 `|| 20`：0 分也會變成 20
-        score += ACTIVITY_MATCH.get(f"{profile['activityLevel']}-{care['exerciseNeeds']}") or 20
+        score += ACTIVITY_MATCH.get(f"{profile['activityLevel']}-{exercise}") or 20
     else:
         score += 20
 
@@ -277,10 +284,10 @@ def match_level(score: float) -> dict:
 
 
 def calculate_match(pet: dict, user: dict, normalized: bool = False) -> dict:
-    """normalized=True 用 calculate_compatibility_normalized（Top 3 用）；預設維持舊版行為。"""
+    """normalized=True 用 calculate_compatibility_normalized，生活方式改看動物活動量（Top 3 用）；預設維持舊版行為。"""
     breakdown = {
         "compatibility": (calculate_compatibility_normalized if normalized else calculate_compatibility)(pet, user),
-        "lifestyle": calculate_lifestyle_match(pet, user),
+        "lifestyle": calculate_lifestyle_match(pet, user, normalized),
         "experience": calculate_experience_match(pet, user),
         "environment": calculate_environment_match(pet, user),
     }
