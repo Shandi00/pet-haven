@@ -66,8 +66,9 @@ def check_response(q: dict, d: dict) -> list[str]:
         out.append("非醫療問題 refused 必須是 false")
     if q["category"] == "unknown" and source == "ai":
         out.append("知識庫沒有的問題不應該用 AI 回答（source 應為 rule）")
-    if source in ("rule", "fallback") and sources:
-        out.append(f"source 為 {source} 時 sources 必須為空")
+    # rule 可以附來源：Gemini 失敗時改回知識庫條目原文（契約 §4 順序 2）
+    if source == "fallback" and sources:
+        out.append("source 為 fallback 時 sources 必須為空")
     if source == "ai" and not sources:
         out.append("source 為 ai 時 sources 不能是空的（要附來源）")
     if source not in ("ai", "rule", "fallback"):

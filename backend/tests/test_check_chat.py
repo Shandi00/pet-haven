@@ -39,6 +39,11 @@ def test_fallback_is_allowed_but_needs_empty_sources():
     assert check_response(_q("faq"), _ok(source="fallback"))
 
 
+def test_rule_answer_from_knowledge_base_may_cite_source():
+    # Gemini 失敗時改回知識庫條目原文，source=rule 並附那一則來源（契約 §4 順序 2）
+    assert check_response(_q("faq"), _ok(source="rule")) == []
+
+
 @pytest.mark.parametrize("actions", [[], ACTIONS + ACTIONS[:1], [{"label": "x", "to": "/admin"}]])
 def test_actions_must_be_one_or_two_fixed_paths(actions):
     assert any("actions" in p for p in check_response(_q("faq"), _ok(actions=actions)))
