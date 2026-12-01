@@ -44,14 +44,14 @@
 2. 使用者按過「不適合」的動物。
 3. 使用者 `environmentProfile.hasChildren = true`，且動物 `personality.goodWith.children = false`。
 4. 使用者 `environmentProfile.hasOtherPets = true`，且動物 `personality.goodWith.otherPets = false`。
-5. 使用者 `environmentProfile.hasAllergies = true`，且動物是貓（`species = cat`）。
+5. 使用者 `environmentProfile.hasAllergies = true`，且動物是貓（`species = cat`）。（2026-12-01：遊戲 q8 改問「對動物的毛過敏」，其他有毛的動物不排除，改在計分扣分，見下方計分說明。）
 6. 使用者在 `recommendationProfile.species` 指定了物種時，只保留這些物種；沒指定就不限制。
 
 `goodWith` 沒填（`null`）時不篩掉，交給計分扣分並寫進 `cautions`。
 
 ### 排序與回饋重排
 
-1. 用既有規則配對 `app/services/advanced_matching.py` 的 `calculate_match(pet, user, normalized=True)` 計分（`matchScore`，0–100）。`normalized=True` 時，相容度只用使用者**有填的** `recommendationProfile` 偏好計算，完全沒填時給中性分 75。原因是既有相容度在偏好沒填時會把分母重設，分數超過 100（實測 150–190），只玩小遊戲的使用者每隻都會顯示 100。既有 API（`/analyze`、`/best-matches`）維持舊算法不變。顯示分數另外夾在 0–100。推薦理由（§5）也用同一個算法。（2026-11-26 調整）`normalized=True` 時，生活方式分數的「運動需求」在動物沒有 `careRequirements.exerciseNeeds` 時改用 `personality.activityLevel`（`moderate` 對應 `medium`）。原因是 Pet schema 從來沒有 `careRequirements`（舊版也沒有），既有算法的運動需求、照顧時間、照顧難度每隻都拿預設分，實測只玩小遊戲的使用者 Top 3 全部 71 分，等於依刊登時間排序。同日 Pet 新增 `careRequirements.timeCommitment`（每天需要的陪伴時間）與 `careRequirements.careLevel`（照顧難度），沿用既有算法的對照表計分，未填（`null`）時照舊給預設分；`normalized=True` 時特殊需求改讀 `personality.specialNeeds`（舊版讀最外層 `specialNeeds`，永遠是空的），新手扣 20、有經驗加 10；認養者過敏時，品種或特殊需求寫到「長毛」的動物在家庭環境扣 25（舊版只比對英文 `long-hair`，中文品種永遠比對不到）。（2026-12-01 調整）
+1. 用既有規則配對 `app/services/advanced_matching.py` 的 `calculate_match(pet, user, normalized=True)` 計分（`matchScore`，0–100）。`normalized=True` 時，相容度只用使用者**有填的** `recommendationProfile` 偏好計算，完全沒填時給中性分 75。原因是既有相容度在偏好沒填時會把分母重設，分數超過 100（實測 150–190），只玩小遊戲的使用者每隻都會顯示 100。既有 API（`/analyze`、`/best-matches`）維持舊算法不變。顯示分數另外夾在 0–100。推薦理由（§5）也用同一個算法。（2026-11-26 調整）`normalized=True` 時，生活方式分數的「運動需求」在動物沒有 `careRequirements.exerciseNeeds` 時改用 `personality.activityLevel`（`moderate` 對應 `medium`）。原因是 Pet schema 從來沒有 `careRequirements`（舊版也沒有），既有算法的運動需求、照顧時間、照顧難度每隻都拿預設分，實測只玩小遊戲的使用者 Top 3 全部 71 分，等於依刊登時間排序。同日 Pet 新增 `careRequirements.timeCommitment`（每天需要的陪伴時間）與 `careRequirements.careLevel`（照顧難度），沿用既有算法的對照表計分，未填（`null`）時照舊給預設分；`normalized=True` 時特殊需求改讀 `personality.specialNeeds`（舊版讀最外層 `specialNeeds`，永遠是空的），新手扣 20、有經驗加 10；認養者過敏時，有毛的狗、兔、倉鼠、天竺鼠在家庭環境扣 25，品種或特殊需求寫到「長毛」的再扣 10，鳥與其他不扣（舊版只扣貓與英文 `long-hair`，中文品種永遠比對不到）。（2026-12-01 調整）
 2. **回饋重排**：使用者每按一次「不適合」，其他「物種與 `personality.activityLevel` 都和那隻相同」的動物扣 5 分，同一隻最多扣 15 分。
 3. 分數相同時，較新上架（`createdAt` 較晚）的排前面；取前 3 名。
 

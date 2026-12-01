@@ -54,7 +54,7 @@ test.describe('配對檔案分頁', () => {
     await page.getByLabel('家中有小孩').setChecked(true);
     await page.getByLabel('4-6 歲').setChecked(true);
     await page.getByLabel('家中有其他寵物').setChecked(false);
-    await page.getByLabel('有寵物過敏問題').setChecked(true);
+    await page.getByLabel('對動物的毛過敏').setChecked(true);
     await page.getByRole('button', { name: '儲存環境檔案', exact: true }).click();
     await expect(page.getByText('環境檔案已儲存')).toBeVisible();
 
@@ -67,10 +67,10 @@ test.describe('配對檔案分頁', () => {
     await expect(page.getByLabel('家中有小孩')).toBeChecked();
     await expect(page.getByLabel('4-6 歲')).toBeChecked();
     await expect(page.getByLabel('家中有其他寵物')).not.toBeChecked();
-    await expect(page.getByLabel('有寵物過敏問題')).toBeChecked();
+    await expect(page.getByLabel('對動物的毛過敏')).toBeChecked();
 
     // 還原成不影響其他測試的狀態（過敏會在 Top 3 篩掉貓）
-    await page.getByLabel('有寵物過敏問題').setChecked(false);
+    await page.getByLabel('對動物的毛過敏').setChecked(false);
     await page.getByRole('button', { name: '儲存環境檔案', exact: true }).click();
     await expect(page.getByText('環境檔案已儲存')).toBeVisible();
   });

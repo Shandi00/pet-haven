@@ -77,9 +77,12 @@ def test_allergy_deducts_long_haired_pets_by_chinese_breed_or_special_needs():
     short = {"species": "dog", "breed": "柴犬", "personality": {"activityLevel": "low"}}
     by_breed = {**short, "breed": "長毛臘腸"}
     by_needs = {**short, "personality": {"activityLevel": "low", "specialNeeds": ["長毛，需要每天梳毛"]}}
-    assert env(short, normalized=True) == 100
-    assert env(by_breed, normalized=True) == 75 and env(by_needs, normalized=True) == 75
-    assert env(by_breed) == 100  # 舊版路徑不變（golden 依賴）
+    # q8 改問「對動物的毛過敏」（2026-12-01）：有毛的狗、兔、倉鼠、天竺鼠扣 25，長毛再扣 10；鳥與其他不扣
+    assert env(short, normalized=True) == 75
+    assert env(by_breed, normalized=True) == 65 and env(by_needs, normalized=True) == 65
+    assert env({"species": "bird", "personality": {"activityLevel": "low"}}, normalized=True) == 100
+    assert env({**short, "species": "rabbit"}, normalized=True) == 75
+    assert env(by_breed) == 100 and env(short) == 100  # 舊版路徑不變（golden 依賴）
     assert calculate_match(by_breed, {}, normalized=True)["breakdown"]["environment"] == 100  # 不過敏不扣
 
 

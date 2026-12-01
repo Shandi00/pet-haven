@@ -4,7 +4,7 @@ import {
 } from 'lucide-react';
 
 // 配對小遊戲每個選項的圖示，以及選了之後小狗的回應。只影響畫面，不影響計分。
-// 回應要和實際的配對規則一致，不能說做不到的事：小孩、其他寵物、對貓過敏是 Top 3 的硬條件
+// 回應要和實際的配對規則一致，不能說做不到的事：小孩、其他寵物、過敏時排除貓是 Top 3 的硬條件
 // （backend/app/services/top3.py），需要安靜會讓個性標籤有「活潑」的動物扣分（advanced_matching.py；個性標籤沒有「愛叫」，判斷不出來）。
 // 題目有增減時要和 matchGameQuestions.js 一起改；matchGameDisplay.test.js 會檢查每個選項都有對應。
 export const optionDisplay = {
@@ -66,8 +66,8 @@ export const optionDisplay = {
     B: { icon: Volume2, reaction: '好，叫聲不會影響推薦。' },
   },
   q8: {
-    A: { icon: Wind, reaction: '收到，推薦時會先排除貓咪。' },
-    B: { icon: Cat, reaction: '太好了，貓咪和狗狗都在名單裡！' },
+    A: { icon: Wind, reaction: '收到，會避開貓咪，其他有毛、長毛的毛孩也會排後面一點。' },
+    B: { icon: Cat, reaction: '太好了，有毛的毛孩都在名單裡！' },
   },
 };
 

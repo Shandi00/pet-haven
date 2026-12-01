@@ -124,9 +124,10 @@ export const questions = [
     ],
   },
   {
-    // 一定要明確問「對貓過敏」：選「會」時，Top 3 推薦會完全排除貓（契約 §0 硬條件 5）
+    // 2026-12-01 由「對貓過敏」改成通用的「對動物的毛過敏」：選「會」時 Top 3 完全排除貓（契約 §0 硬條件 5），
+    // 其他有毛的動物（狗、兔、倉鼠、天竺鼠）扣分、長毛的扣更多，鳥與其他不扣
     id: 'q8',
-    question: '你或家人會對貓過敏嗎？',
+    question: '你或家人會對動物的毛過敏嗎？（例如貓毛、狗毛）',
     options: [
       { id: 'A', label: '會', effects: { environment: { hasAllergies: true } }, typeScore: {} },
       { id: 'B', label: '不會', effects: { environment: { hasAllergies: false } }, typeScore: {} },
