@@ -98,6 +98,8 @@ def _llm_input(pet: dict, user: dict) -> dict:
             "activityLevel": p.get("activityLevel"),
             "goodWith": _pick(p.get("goodWith"), ("children", "otherPets", "strangers")),
             "specialNeeds": _cap_list(p.get("specialNeeds"), FREE_TEXT_MAX["specialNeeds"]),
+            # timeCommitment：每天需要的陪伴時間 low/medium/high；careLevel：照顧難度 easy/medium/high；null＝未填
+            "careRequirements": _pick(pet.get("careRequirements"), ("timeCommitment", "careLevel")),
         },
         "user": {
             "lifestyleProfile": _pick(user.get("lifestyleProfile"), ("activityLevel", "availableTime", "housingType")),

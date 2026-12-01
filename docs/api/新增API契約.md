@@ -33,7 +33,7 @@
 | 理由快取 | 送給 LLM 的白名單輸入完全相同時，10 分鐘內重用上次的 AI 理由，不再呼叫 Gemini；失敗的結果不快取。存在後端程序記憶體（最多 500 筆），重啟就清空。目的：免費額度每分鐘請求數有限，重排或重新整理 Top 3 時只需要替新的動物呼叫（2026-11-26 加入） |
 | 速率限制（每位使用者） | `POST /api/ai/chat`：每分鐘 10 次；`GET /top3`、`POST /feedback`、`POST /api/ai/explain`：合計每分鐘 30 次。超過回 429 |
 | 全站上限（2026-11-27 加入） | 所有使用者合計每分鐘最多呼叫 Gemini 30 次（`app/services/llm.py` 的 `site_limiter`）。超過時不回 429，直接當成 LLM 失敗：推薦改用規則理由、聊天回「暫時無法回答」。目的：每人限流擋不住用大量帳號輪流呼叫，保住展示當天的免費額度 |
-| 送給 LLM 的欄位（白名單） | 動物：`name`、`species`、`breed`、`ageCategory`、`size`、`personality.traits`、`personality.activityLevel`、`personality.goodWith`、`personality.specialNeeds`。使用者：`lifestyleProfile`、`experienceProfile` 的 `petOwnershipExperience`／`trainingExperience`、`environmentProfile` 的四個布林值、`gameProfile.petType.label`。**白名單以外一律不送**，包括姓名、Email、電話、地址、健康與醫療紀錄 |
+| 送給 LLM 的欄位（白名單） | 動物：`name`、`species`、`breed`、`ageCategory`、`size`、`personality.traits`、`personality.activityLevel`、`personality.goodWith`、`personality.specialNeeds`、`careRequirements.timeCommitment`／`careLevel`（2026-12-01 加入）。使用者：`lifestyleProfile`、`experienceProfile` 的 `petOwnershipExperience`／`trainingExperience`、`environmentProfile` 的四個布林值、`gameProfile.petType.label`。**白名單以外一律不送**，包括姓名、Email、電話、地址、健康與醫療紀錄 |
 | 紀錄 | log 只記 user id、pet id、`source`、耗時；不記錄訊息內容與 LLM 回覆 |
 | 醫療問題 | 用關鍵字判斷（生病、發燒、嘔吐、拉肚子、腹瀉、咳嗽、受傷、流血、藥、疫苗副作用、症狀、診斷、獸醫……）。命中時**不呼叫 LLM**，直接拒答並提醒就醫 |
 | 知識庫檢索 | 兩段式（2026-11-27 調整）：① 關鍵字比對（中文以字元 bigram 計算重疊），取最相關的前 3 筆交給 Gemini；② 比對不到時（口語、換句話說、追問，例如「狗可以吃甜食嗎」對不到「巧克力、木醣醇」），把**整份知識庫**交給 Gemini 依語意挑選相關條目。Gemini 的回答只能使用它引用的條目內容，可以整理、換句話說，不能加入條目沒有的事實；**沒有引用任何條目時不採用 AI 的回答**，改回規則的「不知道」。原因：原本「查無資料時不呼叫 LLM」讓換句話說的常見問題都答不出來。知識庫格式見附錄。實作（T14，`app/services/knowledge_base.py` 的 `search`、`all_entries`）：分數＝問題的 bigram 被條目（標題＋tags＋內容）涵蓋的比例，門檻 0.3；「什麼、怎麼、可以」等問句詞不列入比對；門檻在 T19 用實際問題集再調整。知識庫超過約 200 則時，② 改用向量檢索 |
@@ -51,7 +51,7 @@
 
 ### 排序與回饋重排
 
-1. 用既有規則配對 `app/services/advanced_matching.py` 的 `calculate_match(pet, user, normalized=True)` 計分（`matchScore`，0–100）。`normalized=True` 時，相容度只用使用者**有填的** `recommendationProfile` 偏好計算，完全沒填時給中性分 75。原因是既有相容度在偏好沒填時會把分母重設，分數超過 100（實測 150–190），只玩小遊戲的使用者每隻都會顯示 100。既有 API（`/analyze`、`/best-matches`）維持舊算法不變。顯示分數另外夾在 0–100。推薦理由（§5）也用同一個算法。（2026-11-26 調整）`normalized=True` 時，生活方式分數的「運動需求」在動物沒有 `careRequirements.exerciseNeeds` 時改用 `personality.activityLevel`（`moderate` 對應 `medium`）。原因是 Pet schema 從來沒有 `careRequirements`（舊版也沒有），既有算法的運動需求、照顧時間、照顧難度每隻都拿預設分，實測只玩小遊戲的使用者 Top 3 全部 71 分，等於依刊登時間排序。照顧時間與照顧難度沒有對應欄位，維持預設。（2026-12-01 調整）
+1. 用既有規則配對 `app/services/advanced_matching.py` 的 `calculate_match(pet, user, normalized=True)` 計分（`matchScore`，0–100）。`normalized=True` 時，相容度只用使用者**有填的** `recommendationProfile` 偏好計算，完全沒填時給中性分 75。原因是既有相容度在偏好沒填時會把分母重設，分數超過 100（實測 150–190），只玩小遊戲的使用者每隻都會顯示 100。既有 API（`/analyze`、`/best-matches`）維持舊算法不變。顯示分數另外夾在 0–100。推薦理由（§5）也用同一個算法。（2026-11-26 調整）`normalized=True` 時，生活方式分數的「運動需求」在動物沒有 `careRequirements.exerciseNeeds` 時改用 `personality.activityLevel`（`moderate` 對應 `medium`）。原因是 Pet schema 從來沒有 `careRequirements`（舊版也沒有），既有算法的運動需求、照顧時間、照顧難度每隻都拿預設分，實測只玩小遊戲的使用者 Top 3 全部 71 分，等於依刊登時間排序。同日 Pet 新增 `careRequirements.timeCommitment`（每天需要的陪伴時間）與 `careRequirements.careLevel`（照顧難度），沿用既有算法的對照表計分，未填（`null`）時照舊給預設分；`normalized=True` 時特殊需求改讀 `personality.specialNeeds`（舊版讀最外層 `specialNeeds`，永遠是空的），新手扣 20、有經驗加 10；認養者過敏時，品種或特殊需求寫到「長毛」的動物在家庭環境扣 25（舊版只比對英文 `long-hair`，中文品種永遠比對不到）。（2026-12-01 調整）
 2. **回饋重排**：使用者每按一次「不適合」，其他「物種與 `personality.activityLevel` 都和那隻相同」的動物扣 5 分，同一隻最多扣 15 分。
 3. 分數相同時，較新上架（`createdAt` 較晚）的排前面；取前 3 名。
 

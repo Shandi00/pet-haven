@@ -5,7 +5,7 @@ import {
 
 // 配對小遊戲每個選項的圖示，以及選了之後小狗的回應。只影響畫面，不影響計分。
 // 回應要和實際的配對規則一致，不能說做不到的事：小孩、其他寵物、對貓過敏是 Top 3 的硬條件
-// （backend/app/services/top3.py），需要安靜會讓愛叫或好動的動物扣分（advanced_matching.py）。
+// （backend/app/services/top3.py），需要安靜會讓個性標籤有「活潑」的動物扣分（advanced_matching.py；個性標籤沒有「愛叫」，判斷不出來）。
 // 題目有增減時要和 matchGameQuestions.js 一起改；matchGameDisplay.test.js 會檢查每個選項都有對應。
 export const optionDisplay = {
   // 偏好補問：選了物種，Top 3 只會推薦那個物種
@@ -62,7 +62,7 @@ export const optionDisplay = {
     B: { icon: Crown, reaction: '牠可以獨享你全部的愛。' },
   },
   q7: {
-    A: { icon: VolumeX, reaction: '愛叫或太好動的毛孩會排後面一點。' },
+    A: { icon: VolumeX, reaction: '太好動的毛孩會排後面一點。' },
     B: { icon: Volume2, reaction: '好，叫聲不會影響推薦。' },
   },
   q8: {

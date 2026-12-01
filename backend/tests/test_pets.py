@@ -166,6 +166,33 @@ def test_update_good_with_can_be_reset_to_unknown(api, make_user, make_pet):
     assert bad.status_code == 400
 
 
+def test_create_and_update_care_requirements_and_special_needs(api, make_user, sync_db):
+    # 陪伴時間、照顧難度、特殊需求（2026-12-01）：表單送 multipart，「未填」送空字串存成 null，特殊需求用 JSON 陣列
+    _, h = make_user("shelter")
+    r = api.post("/api/pets", data=form_fields(**{
+        "careRequirements[timeCommitment]": "high", "careRequirements[careLevel]": "easy",
+        "personalitySpecialNeeds": '["需要低脂飲食", "  ", " 每天梳毛 "]'}), headers=h)
+    assert r.status_code == 201, r.text
+    pet = r.json()["pet"]
+    assert pet["careRequirements"] == {"timeCommitment": "high", "careLevel": "easy"}
+    assert pet["personality"]["specialNeeds"] == ["需要低脂飲食", "每天梳毛"]
+    assert pet["personality"]["traits"] == ["friendly", "calm"]
+
+    url = f"/api/pets/{pet['_id']}"
+    r = api.put(url, data={"careRequirements[timeCommitment]": "", "careRequirements[careLevel]": "high",
+                           "personalitySpecialNeeds": "[]"}, headers=h)
+    assert r.status_code == 200, r.text
+    pet = r.json()["pet"]
+    assert pet["careRequirements"] == {"timeCommitment": None, "careLevel": "high"}
+    assert pet["personality"]["specialNeeds"] == []
+    assert pet["personality"]["traits"] == ["friendly", "calm"] and pet["personality"]["activityLevel"] == "moderate"
+
+    assert api.put(url, data={"careRequirements[careLevel]": "hard"}, headers=h).status_code == 400
+    # 沒填照顧需求的寵物存成 null（未填），計分照舊給預設分
+    r = api.post("/api/pets", data=form_fields(), headers=h)
+    assert r.json()["pet"]["careRequirements"] == {"timeCommitment": None, "careLevel": None}
+
+
 def test_like_delete_and_sponsorship(api, make_user, make_pet):
     owner, oh = make_user()
     _, uh = make_user()

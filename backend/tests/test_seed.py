@@ -136,3 +136,21 @@ def test_reseed_resets_fixture_profiles(api, sync_db):
     assert "hasChildren" not in empty["environmentProfile"] and empty["gameProfile"] is None
     # 收容所帳號（展示用）不重設，只有測試帳號會
     assert sync_db.users.find_one({"email": "shelter@example.com"})["_id"] == shelter_before["_id"]
+
+
+def test_seed_fills_care_requirements_without_overwriting(api, sync_db):
+    # 2026-12-01 新增陪伴時間、照顧難度、特殊需求：重跑 seed 會替舊的同名寵物補上，但不覆蓋已經填過的值
+    api.portal.call(seed.seed)
+    pets = {p["name"]: p for p in sync_db.pets.find({}, {"name": 1, "careRequirements": 1, "personality": 1})}
+    assert pets["小白"]["careRequirements"] == {"timeCommitment": "high", "careLevel": "medium"}
+    assert pets["金金"]["personality"]["specialNeeds"] == ["輕微關節炎，需要定期補充關節保健品"]
+    assert pets["豆豆"]["careRequirements"] == {"timeCommitment": None, "careLevel": None}  # 缺漏測資維持未填
+
+    sync_db.pets.update_one({"name": "小白"}, {"$unset": {"careRequirements": 1}})
+    sync_db.pets.update_one({"name": "金金"}, {"$set": {"personality.specialNeeds": []}})
+    sync_db.pets.update_one({"name": "橘子"}, {"$set": {"careRequirements.careLevel": "high"}})
+    api.portal.call(seed.seed)
+    pets = {p["name"]: p for p in sync_db.pets.find({}, {"name": 1, "careRequirements": 1, "personality": 1})}
+    assert pets["小白"]["careRequirements"] == {"timeCommitment": "high", "careLevel": "medium"}
+    assert pets["金金"]["personality"]["specialNeeds"] == ["輕微關節炎，需要定期補充關節保健品"]
+    assert pets["橘子"]["careRequirements"]["careLevel"] == "high"  # 收容所改過的不覆蓋

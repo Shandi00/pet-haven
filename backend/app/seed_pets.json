@@ -30,6 +30,10 @@
       },
       "activityLevel": "high"
     },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "medium"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1552053831-71594a27632d?w=600",
@@ -82,6 +86,10 @@
       },
       "activityLevel": "moderate"
     },
+    "careRequirements": {
+      "timeCommitment": "low",
+      "careLevel": "easy"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1574158622682-e40e69881006?w=600",
@@ -133,6 +141,10 @@
       },
       "activityLevel": "high"
     },
+    "careRequirements": {
+      "timeCommitment": "medium",
+      "careLevel": "medium"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?w=600",
@@ -182,6 +194,10 @@
         "strangers": false
       },
       "activityLevel": "low"
+    },
+    "careRequirements": {
+      "timeCommitment": "low",
+      "careLevel": "easy"
     },
     "photos": [
       {
@@ -239,7 +255,14 @@
         "otherPets": true,
         "strangers": true
       },
-      "activityLevel": "moderate"
+      "activityLevel": "moderate",
+      "specialNeeds": [
+        "輕微關節炎，需要定期補充關節保健品"
+      ]
+    },
+    "careRequirements": {
+      "timeCommitment": "medium",
+      "careLevel": "medium"
     },
     "photos": [
       {
@@ -290,7 +313,14 @@
         "otherPets": true,
         "strangers": true
       },
-      "activityLevel": "high"
+      "activityLevel": "high",
+      "specialNeeds": [
+        "長毛品種，需要每天梳毛"
+      ]
+    },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "high"
     },
     "photos": [
       {
@@ -343,6 +373,10 @@
       },
       "activityLevel": "low"
     },
+    "careRequirements": {
+      "timeCommitment": "low",
+      "careLevel": "medium"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=600",
@@ -392,6 +426,10 @@
         "strangers": true
       },
       "activityLevel": "moderate"
+    },
+    "careRequirements": {
+      "timeCommitment": "medium",
+      "careLevel": "easy"
     },
     "photos": [
       {
@@ -484,6 +522,10 @@
       },
       "activityLevel": "low"
     },
+    "careRequirements": {
+      "timeCommitment": "low",
+      "careLevel": "medium"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1517849845537-4d257902454a?w=600",
@@ -533,6 +575,10 @@
       },
       "activityLevel": "high"
     },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "high"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1477884213360-7e9d7dcc1e48?w=600",
@@ -581,6 +627,10 @@
         "strangers": true
       },
       "activityLevel": "low"
+    },
+    "careRequirements": {
+      "timeCommitment": "low",
+      "careLevel": "medium"
     },
     "photos": [
       {

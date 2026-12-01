@@ -242,6 +242,19 @@ def _json_field(body: dict, key: str):
         return None
 
 
+def _apply_care_fields(body: dict, target: dict) -> None:
+    """照顧需求的「未填」送空字串（multipart 送不了 null）存成 null；特殊需求用 JSON 陣列 personalitySpecialNeeds。"""
+    care = target.get("careRequirements")
+    if isinstance(care, dict):
+        target["careRequirements"] = {k: (None if v == "" else v) for k, v in care.items()}
+    if "personalitySpecialNeeds" in body:
+        needs = _json_field(body, "personalitySpecialNeeds")
+        if isinstance(needs, list):
+            needs = [n.strip() for n in needs if isinstance(n, str) and n.strip()]
+            target["personality"] = {**(target.get("personality") if isinstance(target.get("personality"), dict)
+                                        else {}), "specialNeeds": needs}
+
+
 def _remove_files(files: list[dict]) -> None:
     for f in files:
         (upload_root() / "pets" / f["filename"]).unlink(missing_ok=True)
@@ -265,6 +278,7 @@ async def create_pet(request: Request, user: dict = Depends(token_user_zh)):
                 parsed = _json_field(body, key)
                 if parsed is not None:
                     data[parent] = {**(data.get(parent) if isinstance(data.get(parent), dict) else {}), child: parsed}
+        _apply_care_fields(body, data)
         doc = prepare_new_pet(data)
         doc["_id"] = (await get_db().pets.insert_one(doc)).inserted_id
     except MongooseError as e:
@@ -317,6 +331,7 @@ async def update_pet(pet_id: str, request: Request, user: dict = Depends(token_u
         if traits is not None:
             update["personality"] = {**(update.get("personality") if isinstance(update.get("personality"), dict)
                                         else {}), "traits": traits}
+    _apply_care_fields(body, update)
     photos = None
     if saved:
         photos = list(pet.get("photos") or []) + [

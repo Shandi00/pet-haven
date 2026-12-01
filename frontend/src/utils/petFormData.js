@@ -14,6 +14,33 @@ export const appendGoodWith = (formData, goodWith = {}, { clearUnknown = false }
   });
 };
 
+// 陪伴時間、照顧難度（2026-12-01）：值與後端 app/models/pet.py 的 careRequirements 一致；空字串＝未填
+export const TIME_COMMITMENT_OPTIONS = [
+  { value: 'low', label: '較少：能自己待著，每天陪 1 小時內就好' },
+  { value: 'medium', label: '中等：每天約 1～2 小時' },
+  { value: 'high', label: '較多：需要長時間陪伴' },
+];
+export const CARE_LEVEL_OPTIONS = [
+  { value: 'easy', label: '容易：適合第一次養的人' },
+  { value: 'medium', label: '中等' },
+  { value: 'high', label: '需要經驗：照顧上需要較多技巧' },
+];
+
+// 動物詳情頁的簡短顯示
+export const TIME_COMMITMENT_SHORT = { low: '較少', medium: '中等', high: '較多' };
+export const CARE_LEVEL_SHORT = { easy: '容易', medium: '中等', high: '需要經驗' };
+
+// 照顧需求與特殊需求轉成送給後端的欄位：未填送空字串（後端存成 null），特殊需求去掉空白行後用 JSON 陣列。
+// 編輯時一律送出，才能把舊值清掉
+export const appendCareFields = (formData, careRequirements = {}, specialNeeds = []) => {
+  ['timeCommitment', 'careLevel'].forEach((key) => {
+    formData.append(`careRequirements[${key}]`, careRequirements?.[key] || '');
+  });
+  formData.append('personalitySpecialNeeds', JSON.stringify(cleanSpecialNeeds(specialNeeds)));
+};
+
+export const cleanSpecialNeeds = (list) => (list || []).map((s) => s.trim()).filter(Boolean);
+
 // 寵物照片限制：格式與每張大小和後端 app/core/uploads.py 一致；每隻最多 5 張沿用刊登頁原本的規則
 export const PHOTO_MAX_COUNT = 5;
 export const PHOTO_MAX_MB = 5;

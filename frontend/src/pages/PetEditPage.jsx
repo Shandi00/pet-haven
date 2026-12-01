@@ -5,6 +5,8 @@ import { petAPI } from '../services/api';
 import { ArrowLeft, Save, AlertCircle, DollarSign, X, Plus, Heart, Users, Activity } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import PetTraitPicker from '../components/PetTraitPicker';
+import PetCareFields from '../components/PetCareFields';
+import { cleanSpecialNeeds } from '../utils/petFormData';
 
 const PetEditPage = () => {
   const { id } = useParams();
@@ -32,8 +34,10 @@ const PetEditPage = () => {
         children: null,
         otherPets: null,
         strangers: null
-      }
+      },
+      specialNeeds: [],
     },
+    careRequirements: { timeCommitment: null, careLevel: null },
     healthStatus: {
       vaccinated: false,
       spayed: false,
@@ -78,7 +82,12 @@ const PetEditPage = () => {
               children: data.personality?.goodWith?.children ?? null,
               otherPets: data.personality?.goodWith?.otherPets ?? null,
               strangers: data.personality?.goodWith?.strangers ?? null
-            }
+            },
+            specialNeeds: data.personality?.specialNeeds || [],
+          },
+          careRequirements: {
+            timeCommitment: data.careRequirements?.timeCommitment ?? null,
+            careLevel: data.careRequirements?.careLevel ?? null,
           },
           healthStatus: {
             vaccinated: data.healthStatus?.vaccinated || false,
@@ -231,7 +240,15 @@ const PetEditPage = () => {
       return;
     }
 
-    updateMutation.mutate(formData);
+    // axios 轉 multipart 時會略過 null 與空陣列：照顧需求的未填送空字串、特殊需求用 JSON 陣列，才能把舊值清掉
+    const { specialNeeds = [], ...personality } = formData.personality;
+    const care = formData.careRequirements || {};
+    updateMutation.mutate({
+      ...formData,
+      personality,
+      careRequirements: { timeCommitment: care.timeCommitment || '', careLevel: care.careLevel || '' },
+      personalitySpecialNeeds: JSON.stringify(cleanSpecialNeeds(specialNeeds)),
+    });
   };
 
   if (isLoading) {
@@ -544,6 +561,17 @@ const PetEditPage = () => {
             <PetTraitPicker
               value={formData.personality.traits}
               onChange={(traits) => setFormData(prev => ({ ...prev, personality: { ...prev.personality, traits } }))}
+            />
+          </div>
+
+          {/* 陪伴時間、照顧難度、特殊需求：Top 3 推薦會用到 */}
+          <div className="mb-4">
+            <PetCareFields
+              careRequirements={formData.careRequirements}
+              specialNeeds={formData.personality.specialNeeds}
+              onChange={({ careRequirements, specialNeeds }) => setFormData(prev => ({
+                ...prev, careRequirements, personality: { ...prev.personality, specialNeeds },
+              }))}
             />
           </div>
 
