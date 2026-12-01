@@ -174,6 +174,9 @@ def calculate_experience_match(pet: dict, user: dict, normalized: bool = False) 
     return score
 
 
+FURRY_SPECIES = ("cat", "dog", "rabbit", "hamster", "guinea-pig")
+
+
 def _long_haired(pet: dict, normalized: bool) -> bool:
     breed = pet.get("breed") or ""
     if "long-hair" in breed:
@@ -200,7 +203,11 @@ def calculate_environment_match(pet: dict, user: dict, normalized: bool = False)
         if "vocal" in traits or "energetic" in traits:
             deductions += 15
     if profile.get("hasAllergies"):
-        if pet.get("species") == "cat" or _long_haired(pet, normalized):
+        if normalized:
+            # 遊戲 q8 問「對動物的毛過敏」：貓由 Top 3 硬條件排除；其他有毛的扣 25，長毛再扣 10，鳥與其他不扣
+            if pet.get("species") in FURRY_SPECIES:
+                deductions += 25 + (10 if _long_haired(pet, normalized) else 0)
+        elif pet.get("species") == "cat" or _long_haired(pet, normalized):
             deductions += 25
     return max(0, min(110, score - deductions))
 

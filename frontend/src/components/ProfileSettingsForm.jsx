@@ -480,7 +480,7 @@ const EnvironmentForm = ({ data, onChange, onSave, saving }) => {
           className="h-4 w-4 text-primary-500 focus:ring-primary-500 border-gray-300 rounded"
         />
         <label htmlFor="hasAllergies" className="ml-2 text-sm text-gray-700">
-          有寵物過敏問題
+          對動物的毛過敏
         </label>
       </div>
 
