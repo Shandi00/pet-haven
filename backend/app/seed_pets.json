@@ -682,6 +682,10 @@
       },
       "activityLevel": "high"
     },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "medium"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=600",
@@ -736,6 +740,10 @@
         "會追逐小動物，需要持續訓練"
       ]
     },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "high"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1561037404-61cd46aa615b?w=600",
@@ -785,6 +793,10 @@
         "strangers": false
       },
       "activityLevel": "high"
+    },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "medium"
     },
     "photos": [
       {
@@ -838,6 +850,10 @@
       },
       "activityLevel": "moderate"
     },
+    "careRequirements": {
+      "timeCommitment": "medium",
+      "careLevel": "easy"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1558788353-f76d92427f16?w=600",
@@ -889,6 +905,10 @@
       },
       "activityLevel": "high"
     },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "medium"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1537151625747-768eb6cf92b2?w=600",
@@ -938,6 +958,10 @@
         "strangers": true
       },
       "activityLevel": "high"
+    },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "medium"
     },
     "photos": [
       {
@@ -989,6 +1013,10 @@
         "strangers": true
       },
       "activityLevel": "moderate"
+    },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "medium"
     },
     "photos": [
       {
@@ -1042,6 +1070,10 @@
       "specialNeeds": [
         "需控制體重，減輕關節負擔"
       ]
+    },
+    "careRequirements": {
+      "timeCommitment": "low",
+      "careLevel": "high"
     },
     "photos": [
       {
@@ -1097,6 +1129,10 @@
         "避免跳上跳下，保護背部"
       ]
     },
+    "careRequirements": {
+      "timeCommitment": "low",
+      "careLevel": "high"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1520087619250-584c0cbd35e8?w=600",
@@ -1146,6 +1182,10 @@
         "strangers": true
       },
       "activityLevel": "moderate"
+    },
+    "careRequirements": {
+      "timeCommitment": "medium",
+      "careLevel": "easy"
     },
     "photos": [
       {
@@ -1197,6 +1237,10 @@
       },
       "activityLevel": "moderate"
     },
+    "careRequirements": {
+      "timeCommitment": "medium",
+      "careLevel": "easy"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=600",
@@ -1246,6 +1290,10 @@
         "strangers": false
       },
       "activityLevel": "moderate"
+    },
+    "careRequirements": {
+      "timeCommitment": "medium",
+      "careLevel": "easy"
     },
     "photos": [
       {
@@ -1300,6 +1348,10 @@
         "摺耳品種，需定期回診追蹤軟骨狀況"
       ]
     },
+    "careRequirements": {
+      "timeCommitment": "low",
+      "careLevel": "high"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=600",
@@ -1351,6 +1403,10 @@
       },
       "activityLevel": "high"
     },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "medium"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1592194996308-7b43878e84a6?w=600",
@@ -1400,6 +1456,10 @@
         "strangers": true
       },
       "activityLevel": "moderate"
+    },
+    "careRequirements": {
+      "timeCommitment": "medium",
+      "careLevel": "easy"
     },
     "photos": [
       {
@@ -1454,6 +1514,10 @@
         "需定期回診追蹤腎功能"
       ]
     },
+    "careRequirements": {
+      "timeCommitment": "low",
+      "careLevel": "high"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1526336024174-e58f5cdd8e13?w=600",
@@ -1505,6 +1569,10 @@
       },
       "activityLevel": "low"
     },
+    "careRequirements": {
+      "timeCommitment": "low",
+      "careLevel": "high"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?w=600",
@@ -1554,6 +1622,10 @@
         "strangers": false
       },
       "activityLevel": "moderate"
+    },
+    "careRequirements": {
+      "timeCommitment": "medium",
+      "careLevel": "easy"
     },
     "photos": [
       {
@@ -1605,6 +1677,10 @@
       },
       "activityLevel": "moderate"
     },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "medium"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1425082661705-1834bfd09dca?w=600",
@@ -1654,6 +1730,10 @@
         "strangers": true
       },
       "activityLevel": "high"
+    },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "medium"
     },
     "photos": [
       {
@@ -1705,6 +1785,10 @@
       },
       "activityLevel": "moderate"
     },
+    "careRequirements": {
+      "timeCommitment": "medium",
+      "careLevel": "easy"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1548767797-d8c844163c4c?w=600",
@@ -1754,6 +1838,10 @@
         "strangers": true
       },
       "activityLevel": "high"
+    },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "medium"
     },
     "photos": [
       {
@@ -1809,6 +1897,10 @@
         "需要有經驗的飼主持續社會化訓練"
       ]
     },
+    "careRequirements": {
+      "timeCommitment": "medium",
+      "careLevel": "high"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1589941013453-ec89f33b5e95?w=600",
@@ -1863,6 +1955,10 @@
         "耳朵容易發炎，需要每週清潔"
       ]
     },
+    "careRequirements": {
+      "timeCommitment": "medium",
+      "careLevel": "high"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1588943211346-0908a1fb0b01?w=600",
@@ -1913,6 +2009,10 @@
       },
       "activityLevel": "high"
     },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "medium"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1534361960057-19889db9621e?w=600",
@@ -1962,6 +2062,10 @@
         "strangers": false
       },
       "activityLevel": "moderate"
+    },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "high"
     },
     "photos": [
       {
@@ -2017,6 +2121,10 @@
         "短吻犬怕熱，夏天需要冷氣，避免劇烈運動"
       ]
     },
+    "careRequirements": {
+      "timeCommitment": "low",
+      "careLevel": "high"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=600",
@@ -2069,6 +2177,10 @@
       "specialNeeds": [
         "需要低脂飲食"
       ]
+    },
+    "careRequirements": {
+      "timeCommitment": "low",
+      "careLevel": "high"
     },
     "photos": [
       {
@@ -2124,6 +2236,10 @@
         "短吻犬呼吸較費力，需控制體重"
       ]
     },
+    "careRequirements": {
+      "timeCommitment": "low",
+      "careLevel": "high"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1517423440428-a5a00ad493e8?w=600",
@@ -2174,6 +2290,10 @@
       },
       "activityLevel": "low"
     },
+    "careRequirements": {
+      "timeCommitment": "low",
+      "careLevel": "easy"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1519052537078-e6302a4968d4?w=600",
@@ -2223,6 +2343,10 @@
         "strangers": false
       },
       "activityLevel": "high"
+    },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "medium"
     },
     "photos": [
       {
@@ -2275,6 +2399,10 @@
       },
       "activityLevel": "moderate"
     },
+    "careRequirements": {
+      "timeCommitment": "medium",
+      "careLevel": "high"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1478098711619-5ab0b478d6e6?w=600",
@@ -2324,6 +2452,10 @@
         "strangers": true
       },
       "activityLevel": "high"
+    },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "medium"
     },
     "photos": [
       {
@@ -2375,6 +2507,10 @@
       },
       "activityLevel": "moderate"
     },
+    "careRequirements": {
+      "timeCommitment": "medium",
+      "careLevel": "easy"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1606214174585-fe31582dc6ee?w=600",
@@ -2425,6 +2561,10 @@
       },
       "activityLevel": "high"
     },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "medium"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1592652426689-4e4f12c4aef5?w=600",
@@ -2474,6 +2614,10 @@
         "strangers": true
       },
       "activityLevel": "low"
+    },
+    "careRequirements": {
+      "timeCommitment": "low",
+      "careLevel": "easy"
     },
     "photos": [
       {
@@ -2526,6 +2670,10 @@
       },
       "activityLevel": "high"
     },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "high"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1518796745738-41048802f99a?w=600",
@@ -2576,6 +2724,10 @@
         "strangers": true
       },
       "activityLevel": "moderate"
+    },
+    "careRequirements": {
+      "timeCommitment": "medium",
+      "careLevel": "easy"
     },
     "photos": [
       {
@@ -2630,6 +2782,10 @@
         "需要 UVB 燈與加溫設備"
       ]
     },
+    "careRequirements": {
+      "timeCommitment": "low",
+      "careLevel": "high"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1508455858334-95337ba25607?w=600",
@@ -2681,6 +2837,10 @@
       },
       "activityLevel": "moderate"
     },
+    "careRequirements": {
+      "timeCommitment": "medium",
+      "careLevel": "high"
+    },
     "photos": [
       {
         "url": "https://images.unsplash.com/photo-1522858547137-f1dcec554f55?w=600",
@@ -2730,6 +2890,10 @@
         "strangers": false
       },
       "activityLevel": "high"
+    },
+    "careRequirements": {
+      "timeCommitment": "high",
+      "careLevel": "medium"
     },
     "photos": [
       {

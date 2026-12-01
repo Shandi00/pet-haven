@@ -177,3 +177,13 @@ def test_seed_fills_care_requirements_without_overwriting(api, sync_db):
     assert pets["小白"]["careRequirements"] == {"timeCommitment": "high", "careLevel": "medium"}
     assert pets["金金"]["personality"]["specialNeeds"] == ["輕微關節炎，需要定期補充關節保健品"]
     assert pets["橘子"]["careRequirements"]["careLevel"] == "high"  # 收容所改過的不覆蓋
+
+
+def test_every_seed_pet_with_traits_has_care_requirements():
+    # 展示機只靠 npm run seed 載入動物；有個性標籤的固定測資都要有陪伴時間與照顧難度，Top 3 才分得出差異
+    import json
+    from pathlib import Path
+    pets = json.loads((Path(seed.__file__).parent / "app" / "seed_pets.json").read_text(encoding="utf-8"))
+    missing = [p["name"] for p in pets if (p.get("personality") or {}).get("traits")
+               and not all((p.get("careRequirements") or {}).get(k) for k in ("timeCommitment", "careLevel"))]
+    assert missing == []
