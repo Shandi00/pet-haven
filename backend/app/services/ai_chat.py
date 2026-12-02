@@ -92,10 +92,25 @@ async def answer(message: str, history: list[dict]) -> dict:
     return _result(out["reply"].strip(), message, "ai", sources)
 
 
+# 問題與條目標題提到的物種；「鳥多久要健康檢查」和貓的健檢條目字面很像，沒有 Gemini 把關時不能回貓的內容
+SPECIES_WORDS = {"貓": "貓", "狗": "狗", "犬": "狗", "兔": "兔", "鼠": "鼠", "鸚鵡": "鳥", "鳥": "鳥"}
+
+
+def _species(text: str) -> set[str]:
+    return {v for k, v in SPECIES_WORDS.items() if k in text}
+
+
+def _fallback_entry(message: str) -> dict | None:
+    asked = _species(message)
+    # 標題沒有物種（例如「小動物多久做一次健康檢查」）的條目不受限制
+    same_species = lambda e: not asked or not _species(e["title"]) or bool(asked & _species(e["title"]))  # noqa: E731
+    return knowledge_base.best_match(message, FALLBACK_MIN_SCORE, same_species)
+
+
 def _llm_failed(message: str) -> dict:
     """Gemini 失敗（503、逾時、格式錯）：關鍵字明確比對到就回那則條目的原文與來源，展示時不會只看到「暫時無法回答」。
     沒有 Gemini 把關，門檻要比檢索的 MIN_SCORE 嚴：實測正確的條目都在 0.6 以上，「甜食」只有 0.33 且會配到無關條目。"""
-    top = knowledge_base.best_match(message, FALLBACK_MIN_SCORE)
+    top = _fallback_entry(message)
     if top:
         reply = f"以下是「{top['title']}」的資料：{top['content']}"[:REPLY_MAX]
         return _result(reply, message, "rule", [{"title": top["title"], "ref": top["id"]}])

@@ -71,7 +71,7 @@ BAD_LLM_OUTPUTS = [None, {}, {"reply": "", "usedIds": ["faq-cat-001"]},
 def test_llm_failure_with_keyword_match_returns_top_entry(monkeypatch, reply):
     # Gemini 503／逾時時，關鍵字有比對到就直接回最相關條目的原文並附來源，不只說「暫時無法回答」
     monkeypatch.setattr(knowledge_base, "search", lambda q, k=3: FAQ)
-    monkeypatch.setattr(knowledge_base, "best_match", lambda q, min_score: FAQ[0])
+    monkeypatch.setattr(knowledge_base, "best_match", lambda q, min_score, accept=None: FAQ[0])
     _llm(monkeypatch, reply)
     res = answer("第一次養貓要準備什麼")
     assert res["source"] == "rule" and res["refused"] is False and res["actions"]
@@ -82,7 +82,7 @@ def test_llm_failure_with_keyword_match_returns_top_entry(monkeypatch, reply):
 @pytest.mark.parametrize("reply", BAD_LLM_OUTPUTS)
 def test_llm_failure_without_keyword_match_falls_back(monkeypatch, reply):
     monkeypatch.setattr(knowledge_base, "search", lambda q, k=3: FAQ)
-    monkeypatch.setattr(knowledge_base, "best_match", lambda q, min_score: None)  # 只有弱比對
+    monkeypatch.setattr(knowledge_base, "best_match", lambda q, min_score, accept=None: None)  # 只有弱比對
     _llm(monkeypatch, reply)
     res = answer("貓咪可以吃甜食嗎")
     assert res["source"] == "fallback" and res["sources"] == [] and res["refused"] is False
@@ -92,7 +92,7 @@ def test_llm_failure_without_keyword_match_falls_back(monkeypatch, reply):
 def test_llm_failure_on_recommendation_question_guides_to_recommendations(monkeypatch):
     monkeypatch.setattr(knowledge_base, "search", lambda q, k=3: [])
     monkeypatch.setattr(knowledge_base, "all_entries", lambda: FAQ)
-    monkeypatch.setattr(knowledge_base, "best_match", lambda q, min_score: None)
+    monkeypatch.setattr(knowledge_base, "best_match", lambda q, min_score, accept=None: None)
     _llm(monkeypatch, None)
     res = answer("哪隻貓適合我")
     assert res["source"] == "rule" and "看推薦動物" in res["reply"]
@@ -183,7 +183,12 @@ def test_chat_requires_login(client):
     # 新增兔子條目後，養貓的問題仍要配到養貓清單，養兔子的問題配到兔子（2026-12-02）
     ("第一次養兔子要準備什麼", "養兔子的空間與用品"),
     ("鸚鵡咬人怎麼辦", "鸚鵡咬人怎麼辦、可以幫鳥剪羽嗎"),
+    ("鸚鵡怎樣是健康", "怎麼知道鸚鵡健不健康"),
+    # 問的物種和條目標題的物種不同就不能直接回原文（Gemini 失敗時沒有它把關）
+    ("倉鼠多久要健康檢查", "小動物多久做一次健康檢查"),  # 和養貓的健檢同分，要跳過貓
+    ("鳥多久要健康檢查", None),  # 最高分是貓的健檢
+    ("貓多久要做一次健康檢查", "貓多久要做一次健康檢查"),
 ])
 def test_fallback_threshold_on_real_knowledge_base(message, title):
-    top = knowledge_base.best_match(message, ai_chat.FALLBACK_MIN_SCORE)
+    top = ai_chat._fallback_entry(message)
     assert (top and top["title"]) == title
