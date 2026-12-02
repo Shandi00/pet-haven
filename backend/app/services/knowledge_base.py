@@ -105,10 +105,14 @@ def search(query: str, k: int = TOP_K) -> list[dict]:
     return [{f: e[f] for f in _FIELDS} for _, e in ranked(query, _load())[:k]]
 
 
-def best_match(query: str, min_score: float) -> dict | None:
-    """分數至少 min_score 的最相關一則；沒有就回 None（Gemini 失敗時直接回原文用，門檻比 MIN_SCORE 嚴）。"""
-    top = ranked(query, _load())[:1]
-    return {f: top[0][1][f] for f in _FIELDS} if top and top[0][0] >= min_score else None
+def best_match(query: str, min_score: float, accept=None) -> dict | None:
+    """分數至少 min_score、且 accept(條目) 為真的最相關一則；沒有就回 None（Gemini 失敗時直接回原文用，門檻比 MIN_SCORE 嚴）。"""
+    for score, e in ranked(query, _load()):
+        if score < min_score:
+            return None
+        if accept is None or accept(e):
+            return {f: e[f] for f in _FIELDS}
+    return None
 
 
 def all_entries() -> list[dict]:
